@@ -1,7 +1,6 @@
 /* Device fonts only: the game uses the device's own Hebrew fonts
    (Heebo first when installed, then the system stack). */
 @import "tailwindcss";
-@import "tailwindcss-safe-area";
 
 @theme {
   --text-xs: 12px;
