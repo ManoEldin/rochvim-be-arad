@@ -6,9 +6,10 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { fileURLToPath } from "node:url";
 
 const PORT = process.env.PORT || 8080;
-const db = new DatabaseSync(new URL("./game.db", import.meta.url).pathname);
+const db = new DatabaseSync(fileURLToPath(new URL("./game.db", import.meta.url)));
 db.exec(`
 CREATE TABLE IF NOT EXISTS daily_scores (
   id INTEGER PRIMARY KEY AUTOINCREMENT, day TEXT NOT NULL, nickname TEXT NOT NULL,
@@ -106,7 +107,7 @@ const actions = {
 };
 
 const MIME = {".html":"text/html; charset=utf-8",".js":"text/javascript",".css":"text/css",".json":"application/json",".webp":"image/webp",".png":"image/png",".svg":"image/svg+xml"};
-const dist = new URL("../client/dist/", import.meta.url).pathname;
+const dist = fileURLToPath(new URL("../client/dist/", import.meta.url));
 
 createServer(async (req, res) => {
   try {
