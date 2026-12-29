@@ -77,30 +77,46 @@ root.innerHTML = `<div id="scene"></div>
 
 <div id="hud" class="hidden">
   <div id="topbar">
-    <div id="speedBox" class="plate"><div id="speed">0</div><small>קמ״ש</small></div>
-    <div id="missionBox" class="plate hidden"><div id="missionTitle"></div><div id="missionMeta"></div></div>
-    <div id="scoreBox" class="plate"><div id="score">0</div><small>נקודות</small><div id="onlineHud" aria-label="שחקנים מחוברים עכשיו">👥 …</div></div>
+    <div id="speedBox" class="plate">
+      <div id="speed">0</div>
+      <small>קמ״ש</small>
+      <div id="speedBar" aria-hidden="true"><div id="speedBarFill"></div></div>
+      <div id="surfaceTag">כביש</div>
+    </div>
+    <div id="missionBox" class="plate hidden">
+      <div id="missionTitle"></div>
+      <div id="missionMeta"></div>
+      <div id="missionProg" aria-hidden="true"><div id="missionProgFill"></div></div>
+    </div>
+    <div id="scoreBox" class="plate">
+      <div id="score">0</div>
+      <small>נקודות</small>
+      <div id="discoverHud" class="hidden" aria-label="מקומות שהתגלו">📍 0/100</div>
+      <div id="onlineHud" aria-label="שחקנים מחוברים עכשיו">👥 …</div>
+    </div>
   </div>
-  <div id="minimapWrap" class="plate"><canvas id="minimap" width="528" height="528"></canvas><button id="mapZoomBtn" aria-label="הגדלת המפה">⛶</button></div>
-  <div id="navArrow" class="plate hidden"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2 L19 20 L12 15.5 L5 20 Z" fill="#ff9a3d"/></svg></div>
+  <div id="minimapWrap" class="plate"><canvas id="minimap" width="528" height="528"></canvas><button type="button" id="mapZoomBtn" aria-label="הגדלת המפה">⛶</button></div>
+  <div id="navArrow" class="plate hidden" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2 L19 20 L12 15.5 L5 20 Z" fill="#ff9a3d"/></svg></div>
   <div id="sideBtns">
-    <button class="iconBtn" id="menuBtn" aria-label="תפריט">☰</button>
-    <button class="iconBtn" id="camBtn" aria-label="מרחק מצלמה — רדיפה, מבט רחב, רחוקה, מלמעלה">🎥</button>
-    <button class="iconBtn" id="bellBtn" aria-label="פעמון">🔔</button>
-    <button class="iconBtn" id="mapBtn" aria-label="מפה">🗺</button>
+    <button type="button" class="iconBtn" id="menuBtn" aria-label="תפריט">☰</button>
+    <button type="button" class="iconBtn" id="camBtn" aria-label="מרחק מצלמה — רדיפה, מבט רחב, רחוקה, מלמעלה">🎥</button>
+    <button type="button" class="iconBtn" id="bellBtn" aria-label="פעמון">🔔</button>
+    <button type="button" class="iconBtn" id="mapBtn" aria-label="מפה">🗺</button>
+    <button type="button" class="iconBtn" id="muteBtn" aria-label="השתקת שמע" aria-pressed="false">🔊</button>
+    <button type="button" class="iconBtn" id="helpBtn" aria-label="מקשים ועזרה">?</button>
   </div>
   <div id="streetNow" class="plate hidden"></div>
-  <div id="toast" class="plate"></div>
+  <div id="toast" class="plate" role="status" aria-live="polite" aria-atomic="true"></div>
   <div id="touch">
     <div class="tgroup">
-      <button class="tbtn big" id="tPedal"><span class="ic">🚲</span>דוושו</button>
-      <button class="tbtn" id="tBrake"><span class="ic">■</span>בלם</button>
-      <button class="tbtn" id="tJump"><span class="ic">⤒</span>קפיצה</button>
+      <button type="button" class="tbtn big" id="tPedal"><span class="ic">🚲</span>דוושו</button>
+      <button type="button" class="tbtn" id="tBrake"><span class="ic">■</span>בלם</button>
+      <button type="button" class="tbtn" id="tJump"><span class="ic">⤒</span>קפיצה</button>
     </div>
     <div class="tgroup">
-      <button class="tbtn flip" id="tFlip" aria-label="סיבוב 180 מעלות"><span class="ic">↩</span>180°</button>
-      <button class="tbtn" id="tRight"><span class="ic">▶</span>ימין</button>
-      <button class="tbtn" id="tLeft"><span class="ic">◀</span>שמאל</button>
+      <button type="button" class="tbtn flip" id="tFlip" aria-label="סיבוב 180 מעלות"><span class="ic">↩</span>180°</button>
+      <button type="button" class="tbtn" id="tRight"><span class="ic">▶</span>ימין</button>
+      <button type="button" class="tbtn" id="tLeft"><span class="ic">◀</span>שמאל</button>
     </div>
   </div>
 </div>
@@ -112,14 +128,15 @@ root.innerHTML = `<div id="scene"></div>
 
     <h2 class="sec">מי רוכב היום?</h2>
     <div class="nickRow">
+      <label for="nickInput" class="srOnly">הכינוי שלכם בטבלת הניקוד</label>
       <input id="nickInput" type="text" maxlength="20" autocomplete="off"
-        placeholder="הכינוי שלכם בטבלת הניקוד" aria-label="הכינוי שלכם בטבלת הניקוד">
+        placeholder="הכינוי שלכם בטבלת הניקוד" aria-describedby="nickHint">
     </div>
-    <p class="hint">הניקוד מהשליחות ומגילוי מקומות יצטבר היום תחת הכינוי הזה, בטבלה המשותפת לכל השחקנים. הכינוי גם יופיע מעל הראש שלכם כששחקנים אחרים יראו אתכם רוכבים בעיר.</p>
+    <p class="hint" id="nickHint">הניקוד מהשליחות ומגילוי מקומות יצטבר היום תחת הכינוי הזה, בטבלה המשותפת לכל השחקנים. הכינוי גם יופיע מעל הראש שלכם כששחקנים אחרים יראו אתכם רוכבים בעיר.</p>
     <p class="onlineLine" id="onlineLine" aria-label="שחקנים מחוברים עכשיו">👥 בודק מי רוכב עכשיו בערד…</p>
 
     <h2 class="sec">רכיבה חופשית</h2>
-    <button id="freeBtn">🚲 &nbsp;לצאת לרכוב בערד</button>
+    <button type="button" id="freeBtn">🚲 &nbsp;לצאת לרכוב בערד</button>
 
     <h2 class="sec">משימות שליחות</h2>
     <div class="missions" id="missionList"></div>
@@ -129,18 +146,25 @@ root.innerHTML = `<div id="scene"></div>
       <div class="boardHead">
         <span class="bt">🏆 המובילים</span>
         <span class="bd" id="boardDate">היום</span>
-        <button class="boardRefresh" id="boardRefresh">רענון</button>
+        <button type="button" class="boardRefresh" id="boardRefresh">רענון</button>
       </div>
       <div id="boardList"><div class="boardEmpty">טוען את הטבלה…</div></div>
     </div>
 
+    <h2 class="sec">מקשים ושליטה</h2>
+    <ul class="how">
+      <li><b>↑ ↓ ← →</b> או <b>WASD</b> — רכיבה, בלימה והיגוי · <b>Shift</b> — בוסט מהירות</li>
+      <li><b>Space</b> — קפיצה מעל מכשולים ורמפות · <b>R</b> — סיבוב מהיר 180°</li>
+      <li><b>C</b> — החלפת מצלמה · <b>M</b> — מפת העיר · <b>B</b> — פעמון · <b>N</b> — השתקה · <b>H</b> — עזרה</li>
+      <li>גרירה על המסך — מבט לצדדים · בנייד — כפתורי מגע בתחתית המסך</li>
+    </ul>
 
     <h2 class="sec">איכות גרפיקה</h2>
     <div class="row" id="qualityRow">
-      <button class="qbtn" data-q="high">גבוהה</button>
-      <button class="qbtn" data-q="med">בינונית</button>
-      <button class="qbtn" data-q="low">קלה (לטלפונים חלשים)</button>
-      <button class="mapbtn" id="startMapBtn">🗺 מפת העיר המלאה</button>
+      <button type="button" class="qbtn" data-q="high" aria-pressed="false">גבוהה</button>
+      <button type="button" class="qbtn" data-q="med" aria-pressed="false">בינונית</button>
+      <button type="button" class="qbtn" data-q="low" aria-pressed="false">קלה (לטלפונים חלשים)</button>
+      <button type="button" class="mapbtn" id="startMapBtn">🗺 מפת העיר המלאה</button>
     </div>
     <p class="hint">ברירת המחדל היא החדות המרבית שהמסך מאפשר. אם קצב הפריימים יורד, הרזולוציה מתאימה את עצמה לבד כדי לשמור על רכיבה חלקה — וחוזרת לחדות מלאה כשאפשר.</p>
 
@@ -151,7 +175,7 @@ root.innerHTML = `<div id="scene"></div>
 
 <div id="selectScreen" class="hidden">
   <div id="selectTop">
-    <button id="selectBack" aria-label="חזרה">→ חזרה</button>
+    <button type="button" id="selectBack" aria-label="חזרה">→ חזרה</button>
     <div id="selectHead">
       <p id="selectKicker"></p>
       <h2 id="selectTitle"></h2>
@@ -160,31 +184,31 @@ root.innerHTML = `<div id="scene"></div>
     <div id="selectStep" aria-hidden="true"></div>
   </div>
   <div id="selectSwipe" aria-label="החליקו לצדדים כדי לעבור בין האפשרויות"></div>
-  <button id="selectPrev" class="selArrow" aria-label="הקודם">◀</button>
-  <button id="selectNext" class="selArrow" aria-label="הבא">▶</button>
+  <button type="button" id="selectPrev" class="selArrow" aria-label="הקודם">◀</button>
+  <button type="button" id="selectNext" class="selArrow" aria-label="הבא">▶</button>
   <div id="selectBottom">
     <div id="selectName"></div>
     <div id="selectSub"></div>
     <div id="selectTrack" role="listbox"></div>
     <div id="selectDots" aria-hidden="true"></div>
-    <button id="selectConfirm"></button>
+    <button type="button" id="selectConfirm"></button>
     <p class="selHint">החליקו או גררו לצדדים, או השתמשו בחצים</p>
   </div>
 </div>
 
-<div id="mapOverlay" class="overlay hidden">
+<div id="mapOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="mapDialogTitle">
   <div class="card mapCard">
     <div class="mapHead">
-      <h2>מפת ערד</h2>
+      <h2 id="mapDialogTitle">מפת ערד</h2>
       <div class="mapTools">
-        <button class="mapTool" id="mapZoomIn" aria-label="הגדלת מפה">+</button>
-        <button class="mapTool" id="mapZoomOut" aria-label="הקטנת מפה">−</button>
-        <button class="mapTool wide" id="mapCenterBtn" aria-label="מרכוז המפה עליי">◎ עליי</button>
-        <button class="mapTool wide" id="mapResetBtn" aria-label="איפוס תצוגת המפה">כל העיר</button>
+        <button type="button" class="mapTool" id="mapZoomIn" aria-label="הגדלת מפה">+</button>
+        <button type="button" class="mapTool" id="mapZoomOut" aria-label="הקטנת מפה">−</button>
+        <button type="button" class="mapTool wide" id="mapCenterBtn" aria-label="מרכוז המפה עליי">◎ עליי</button>
+        <button type="button" class="mapTool wide" id="mapResetBtn" aria-label="איפוס תצוגת המפה">כל העיר</button>
       </div>
     </div>
     <canvas id="bigmap" width="2400" height="2200" aria-label="מפת ערד — גררו להזזה וצבטו להגדלה"></canvas>
-    <p class="mapHint">גררו להזזת המפה · צבטו או גללו להגדלה · הקשה כפולה להגדלה מהירה</p>
+    <p class="mapHint">גררו להזזת המפה · צבטו או גללו להגדלה · הקשה כפולה להגדלה מהירה · מקשי + / − / 0</p>
     <div class="legend">
       <span><i style="background:#8a7a5c"></i>בניינים</span>
       <span><i style="background:#55565c"></i>כבישים</span>
@@ -193,15 +217,16 @@ root.innerHTML = `<div id="scene"></div>
       <span><i style="background:#4e7a43"></i>יער ערד</span>
       <span><i style="background:#e8762c"></i>אתם כאן</span>
       <span><i style="background:#2e9be6"></i>שחקנים אחרים</span>
+      <span><i style="background:#35d07f"></i>יעד שליחות</span>
     </div>
     <div class="row" style="justify-content:space-between">
       <span style="font-size:13px;color:#b9b09a">© OpenStreetMap contributors (ODbL) · נבנה על ידי עמנואל אלדין</span>
-      <button class="closeBtn" id="mapClose">חזרה למשחק</button>
+      <button type="button" class="closeBtn" id="mapClose">חזרה למשחק</button>
     </div>
   </div>
 </div>
 
-<div id="finishOverlay" class="overlay hidden">
+<div id="finishOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="finishTitle">
   <div class="card" style="max-width:560px;text-align:center">
     <h2 id="finishTitle">השליחות הושלמה!</h2>
     <div id="finishStars">★★★</div>
@@ -210,20 +235,40 @@ root.innerHTML = `<div id="scene"></div>
     <div id="finishNickRow" class="hidden">
       <input id="finishNick" type="text" maxlength="20" autocomplete="off"
         placeholder="הכינוי שלכם" aria-label="הכינוי שלכם לטבלת הניקוד">
-      <button id="finishSaveBtn">שמרו ניקוד</button>
+      <button type="button" id="finishSaveBtn">שמרו ניקוד</button>
     </div>
     <div id="finishBoard"></div>
     <div class="row" style="justify-content:center;margin-top:16px">
-      <button class="closeBtn" id="againBtn">עוד פעם</button>
-      <button class="ghostBtn" id="finishFreeBtn">רכיבה חופשית</button>
-      <button class="ghostBtn" id="finishMenuBtn">תפריט</button>
+      <button type="button" class="closeBtn" id="againBtn">עוד פעם</button>
+      <button type="button" class="ghostBtn" id="finishFreeBtn">רכיבה חופשית</button>
+      <button type="button" class="ghostBtn" id="finishMenuBtn">תפריט</button>
     </div>
   </div>
 </div>
 
-<div id="errorBox" class="hidden"></div>
+<dialog id="helpDialog" class="helpDialog" closedby="any" aria-labelledby="helpDialogTitle">
+  <div class="helpCard">
+    <h1 id="helpDialogTitle">מקשים וטיפים לרכיבה</h1>
+    <ul class="how helpList">
+      <li><b>↑ ↓ ← →</b> או <b>WASD</b> — האצה, בלימה והיגוי</li>
+      <li><b>Shift</b> — בוסט מהירות בכביש ובמדרכה</li>
+      <li><b>Space</b> — קפיצה מעל קונוסים, מחסומים ורמפות (+10–15 נק׳)</li>
+      <li><b>R</b> — סיבוב מהיר 180° כשנתקעים מול קיר</li>
+      <li><b>C</b> או <b>V</b> — החלפת זווית מצלמה (רדיפה / רחב / רחוק / מלמעלה)</li>
+      <li><b>M</b> — פתיחה וסגירה של מפת ערד המלאה</li>
+      <li><b>B</b> — צלצול פעמון · <b>N</b> — השתקת / הפעלת שמע</li>
+      <li><b>H</b> — פתיחת חלון העזרה הזה · <b>Esc</b> — סגירה / חזרה לתפריט</li>
+    </ul>
+    <p class="hint">טיפ: כבישים הם הכי מהירים, מדרכות כמעט כמו כביש, ושבילי דשא/עפר מאטים את הרכיבה. באיצטדיון העירוני אפשר לרדת למגרש ולהבקיע גול!</p>
+    <form method="dialog" class="helpFoot">
+      <button type="submit" class="closeBtn" autofocus>חזרה למשחק</button>
+    </form>
+  </div>
+</dialog>
+
+<div id="errorBox" class="hidden" role="alert"></div>
 `;
-var destroyed=false,rafId=0,listeners=[];
+var destroyed=false,rafId=0,listeners=[],prefsTimer=null,selectScrollTimer=null;
 function on(target,event,fn,opts){
   target.addEventListener(event,fn,opts);
   listeners.push([target,event,fn,opts]);
@@ -303,7 +348,7 @@ camera.position.set(-700,320,700);
    UnrealBloom for sunlit glints/headlights + Contrast-Adaptive
    Micro-Sharpening & Los-Santos filmic colour grading). Falls back
    transparently to direct rendering on "low" quality or WebGL1. */
-var composer=null,bloomPass=null,gradePass=null;
+var composer=null,bloomPass=null,gradePass=null,msaaRt=null;
 var GTA_POLISH_SHADER={
   uniforms:{
     tDiffuse:{value:null},
@@ -336,7 +381,7 @@ var GTA_POLISH_SHADER={
 };
 try{
   if(renderer.capabilities.isWebGL2){
-    var msaaRt=new THREE.WebGLRenderTarget(1,1,{
+    msaaRt=new THREE.WebGLRenderTarget(1,1,{
       type:THREE.HalfFloatType,samples:4});
     composer=new EffectComposer(renderer,msaaRt);
     composer.addPass(new RenderPass(scene,camera));
@@ -731,8 +776,7 @@ var ROUNDABOUTS=(function detectRoundaboutsEarly(){
     }
     var key=gx+","+gz;(grid[key]=grid[key]||[]).push(i);
   });
-  var pos={};
-  ends.forEach(function(p,i){var r=find(i);(pos[r]=pos[r]||[]).push(p)});
+  var pos=Object.groupBy(ends,function(_p,i){return find(i)});
   var snodes={};
   Object.keys(pos).forEach(function(r){
     var ps=pos[r],sx=0,sz=0;
@@ -999,9 +1043,9 @@ function collideStadium(){
    vertex colours, so one texture serves every tint. A local seeded
    rng keeps the world generation stream untouched. */
 var texMemo={},normMemo={};
-function normalMapFromTex(tex,strength,res){
+function normalMapFromTex(tex,strength,res,ephemeral){
   var key=(tex.uuid||"")+"_"+strength+"_"+(res||512);
-  if(normMemo[key])return normMemo[key];
+  if(!ephemeral&&normMemo[key])return normMemo[key];
   var img=tex.image;
   if(!img)return null;
   var S=quality==="low"?256:(res||512);
@@ -1039,8 +1083,9 @@ function normalMapFromTex(tex,strength,res){
   nt.minFilter=THREE.LinearMipmapLinearFilter;
   nt.magFilter=THREE.LinearFilter;
   nt.needsUpdate=true;
-  normMemo[key]=sharpTexture(nt);
-  return normMemo[key];
+  sharpTexture(nt);
+  if(!ephemeral)normMemo[key]=nt;
+  return nt;
 }
 function groundTexture(key,size,paint){
   if(texMemo[key])return texMemo[key];
@@ -2060,7 +2105,7 @@ function facadePBR(){
     /* winding: ensure CCW in xz for outward normals */
     var area2=0;
     for(var i=0;i<pts.length;i++){var p=pts[i],q=pts[(i+1)%pts.length];area2+=p[0]*q[1]-q[0]*p[1]}
-    if(area2>0)pts=pts.slice().reverse();
+    if(area2>0)pts=pts.toReversed();
     /* the central bus station terminal and the police station get custom
        facades modelled on the real buildings (buildTerminalRoundabout);
        here they only keep their collision footprint */
@@ -2885,10 +2930,8 @@ makeTrees(osmTreeSpots,0x4f8a3e,0.55);
    crates and ramps) sit on residential streets and paths so the jump
    button matters: clear one in the air for bonus points, hit one and
    you slow down (cones get knocked over). */
-var treeGrid={};
-treeCollisionSpots.forEach(function(sp){
-  var k=Math.floor(sp[0]/24)+","+Math.floor(sp[1]/24);
-  (treeGrid[k]=treeGrid[k]||[]).push(sp);
+var treeGrid=Object.groupBy(treeCollisionSpots,function(sp){
+  return Math.floor(sp[0]/24)+","+Math.floor(sp[1]/24);
 });
 function slideVelocity(nx,nz){
   var vx=Math.cos(player.heading)*player.speed;
@@ -7793,12 +7836,14 @@ function curveTube(points,r,mat,segments){
   mesh.castShadow=true;
   return mesh;
 }
+var _tubeA=new THREE.Vector3(),_tubeB=new THREE.Vector3(),_tubeDir=new THREE.Vector3(),_tubeUp=new THREE.Vector3(0,1,0);
 function setTube(mesh,a,b){
-  var A=new THREE.Vector3(a[0],a[1],a[2]),Bp=new THREE.Vector3(b[0],b[1],b[2]);
-  var dir=new THREE.Vector3().subVectors(Bp,A),len=dir.length()||0.001;
-  mesh.position.copy(A).addScaledVector(dir,0.5);
+  _tubeA.set(a[0],a[1],a[2]);_tubeB.set(b[0],b[1],b[2]);
+  _tubeDir.subVectors(_tubeB,_tubeA);
+  var len=_tubeDir.length()||0.001;
+  mesh.position.copy(_tubeA).addScaledVector(_tubeDir,0.5);
   mesh.scale.set(1,len,1);
-  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());
+  mesh.quaternion.setFromUnitVectors(_tubeUp,_tubeDir.divideScalar(len));
 }
 function limb(r,mat){
   /* Smooth organic anatomical limb: full rounded proximal joint
@@ -8216,7 +8261,7 @@ function tireTexture(){
    via buildRemoteRider below, which swaps the globals in and out. */
 function unregisterDisposedTex(tex){
   if(!tex||tex===tireTexMemo||tex===shadeTexMemo||tex===riderShadeTexMemo||
-     tex===hairTexMemo||tex===skinBumpMemo)return;
+     tex===hairTexMemo||tex===skinBumpMemo||tex===texMemo.asphRough)return;
   for(var nk in normMemo)if(normMemo[nk]===tex)return;
   tex.dispose();
   var idx=qualityTextures.indexOf(tex);
@@ -8231,6 +8276,7 @@ function disposeModelTree(rootObj){
       if(mat.map)unregisterDisposedTex(mat.map);
       if(mat.bumpMap&&mat.bumpMap!==mat.map)unregisterDisposedTex(mat.bumpMap);
       if(mat.normalMap&&mat.normalMap!==mat.map)unregisterDisposedTex(mat.normalMap);
+      if(mat.roughnessMap&&mat.roughnessMap!==mat.map)unregisterDisposedTex(mat.roughnessMap);
       mat.dispose();
     });
   });
@@ -8275,7 +8321,7 @@ function buildRiderInto(charId,vehId,updateHud){
     sheenColor:new THREE.Color(0xffd2b4),envMapIntensity:0.44});
   /* tailored realistic sportswear / casual fabric with cloth-fold normal map */
   var shirtTex=jerseyTexture(cfg.shirt,accentHex,isCasualRider);
-  var shirtNorm=normalMapFromTex(shirtTex,0.9,512);
+  var shirtNorm=normalMapFromTex(shirtTex,0.9,512,true);
   var shirtMat=new THREE.MeshPhysicalMaterial({map:shirtTex,
     normalMap:shirtNorm,normalScale:new THREE.Vector2(0.45,0.45),
     roughness:0.80,sheen:0.35,sheenRoughness:0.75,
@@ -8289,7 +8335,7 @@ function buildRiderInto(charId,vehId,updateHud){
   var shortsTex=shortsTexture(
     cfg.style==="bun"||cfg.skirt?cfg.pants:0x1c242e,accentHex);
   var shortsMat=new THREE.MeshPhysicalMaterial({map:shortsTex,
-    normalMap:normalMapFromTex(shortsTex,0.7,512),normalScale:new THREE.Vector2(0.35,0.35),
+    normalMap:normalMapFromTex(shortsTex,0.7,512,true),normalScale:new THREE.Vector2(0.35,0.35),
     roughness:0.80,sheen:0.32,
     sheenColor:new THREE.Color(0xffffff),envMapIntensity:0.34});
   var gloveMat=new THREE.MeshPhysicalMaterial({color:0x22262d,
@@ -8301,7 +8347,7 @@ function buildRiderInto(charId,vehId,updateHud){
     clearcoat:0.8,clearcoatRoughness:0.22,envMapIntensity:0.95});
   var pantsTex=fabricTexture(cfg.pants,0xf2b544,"denim");
   var pantsMat=new THREE.MeshStandardMaterial({map:pantsTex,
-    normalMap:normalMapFromTex(pantsTex,1.0,512),normalScale:new THREE.Vector2(0.42,0.42),
+    normalMap:normalMapFromTex(pantsTex,1.0,512,true),normalScale:new THREE.Vector2(0.42,0.42),
     roughness:0.86,envMapIntensity:0.28});
   var hairTex=hairStreakTexture();
   var hairMat=new THREE.MeshPhysicalMaterial({color:cfg.hair,map:hairTex,
@@ -9274,7 +9320,7 @@ function buildRiderInto(charId,vehId,updateHud){
     var backPanel=new THREE.Mesh(
       new THREE.LatheGeometry(backProfile,24,Math.PI*1.5-0.96,1.92),
       new THREE.MeshPhysicalMaterial({map:backTex,
-        normalMap:normalMapFromTex(backTex,0.85,512),normalScale:new THREE.Vector2(0.42,0.42),
+        normalMap:normalMapFromTex(backTex,0.85,512,true),normalScale:new THREE.Vector2(0.42,0.42),
         roughness:0.80,sheen:0.35,sheenRoughness:0.75,
         sheenColor:new THREE.Color(0xffffff),envMapIntensity:0.36,
         polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
@@ -9762,7 +9808,7 @@ function shadeDisc(r,sx,sz){
   return m;
 }
 /* rider-shaped soft contact shade: two wheel lines, frame, body and
-   head blobs, blurred like the reference photo's ground shadow */
+   head ovals, blurred like the reference photo's ground shadow */
 var riderShadeTexMemo=null;
 function riderShadeTexture(){
   if(riderShadeTexMemo)return riderShadeTexMemo;
@@ -9770,19 +9816,19 @@ function riderShadeTexture(){
   var g=c.getContext("2d");g.scale(2,2);
   g.fillStyle="rgba(18,14,8,0.96)";
   g.shadowColor="rgba(18,14,8,0.96)";g.shadowBlur=20;
-  function blob(x,y,rx,ry,rot){
+  function softOval(x,y,rx,ry,rot){
     for(var i=0;i<3;i++){
       g.beginPath();g.ellipse(x,y,rx,ry,rot||0,0,7);g.fill();
     }
   }
-  blob(120,152,112,22,0);          /* rear wheel */
-  blob(392,152,112,22,0);          /* front wheel */
-  blob(256,150,160,17,0);          /* frame line */
-  blob(215,126,98,54,-0.25);       /* torso + hips */
-  blob(302,110,64,36,-0.5);        /* arms to the bar */
-  blob(270,82,40,36,0);            /* head */
-  blob(190,172,60,28,0.5);         /* pedalling legs */
-  blob(118,126,74,42,0);           /* delivery case */
+  softOval(120,152,112,22,0);          /* rear wheel */
+  softOval(392,152,112,22,0);          /* front wheel */
+  softOval(256,150,160,17,0);          /* frame line */
+  softOval(215,126,98,54,-0.25);       /* torso + hips */
+  softOval(302,110,64,36,-0.5);        /* arms to the bar */
+  softOval(270,82,40,36,0);            /* head */
+  softOval(190,172,60,28,0.5);         /* pedalling legs */
+  softOval(118,126,74,42,0);           /* delivery case */
   var rt=new THREE.CanvasTexture(c);rt.colorSpace=THREE.SRGBColorSpace;
   riderShadeTexMemo=sharpTexture(rt);
   return riderShadeTexMemo;
@@ -11662,8 +11708,10 @@ function startPresence(){
   presenceTimer=setInterval(presenceTick,160);
   on(window,"pagehide",function(){syncPresenceNow("leave")});
   on(document,"visibilitychange",function(){
-    if(document.hidden&&presenceWasPlaying)syncPresenceNow("leave");
-    else if(!document.hidden)syncPresenceNow();
+    if(document.hidden){
+      clearInputs();
+      if(presenceWasPlaying)syncPresenceNow("leave");
+    }else syncPresenceNow();
   });
 }
 function updateRemotePlayers(dt,now){
@@ -11794,8 +11842,17 @@ function showGame(){
   var inMission=mode==="mission";
   $("missionBox").classList.toggle("hidden",!inMission);
   $("navArrow").classList.toggle("hidden",!inMission);
-  if(inMission)$("missionTitle").textContent=VEHICLES[selVehicle].emoji+" "+mission.title;
+  $("discoverHud").classList.toggle("hidden",inMission);
+  updateDiscoverHud();
+  if(inMission){
+    $("missionTitle").textContent=VEHICLES[selVehicle].emoji+" "+mission.title;
+    $("missionProgFill").style.width="0%";
+  }
   updateScore();
+}
+function updateDiscoverHud(){
+  var el=$("discoverHud");
+  if(el)el.textContent="📍 "+discoverCount+"/"+D.poi.length;
 }
 function showMenu(){
   mode="menu";beacon.visible=false;
@@ -11837,44 +11894,115 @@ function finishMission(){
 }
 
 /* ================= audio ================= */
-var audioCtx=null,windGain=null;
+var audioCtx=null,masterGain=null,windGain=null,motorGain=null,motorOsc=null,soundMuted=false,lastBrakeSound=0;
 function initAudio(){
   if(audioCtx){if(audioCtx.state==="suspended")audioCtx.resume();return}
   try{
     audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    masterGain=audioCtx.createGain();
+    masterGain.gain.value=soundMuted?0:1;
+    masterGain.connect(audioCtx.destination);
     var len=audioCtx.sampleRate*2,buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate);
     var data=buf.getChannelData(0);
     for(var i=0;i<len;i++)data[i]=Math.random()*2-1;
     var src=audioCtx.createBufferSource();src.buffer=buf;src.loop=true;
     var filt=audioCtx.createBiquadFilter();filt.type="lowpass";filt.frequency.value=420;
     windGain=audioCtx.createGain();windGain.gain.value=0;
-    src.connect(filt);filt.connect(windGain);windGain.connect(audioCtx.destination);
+    src.connect(filt);filt.connect(windGain);windGain.connect(masterGain);
     src.start();
+    /* subtle electric drive hum for e-bike / e-scooter */
+    motorOsc=audioCtx.createOscillator();motorOsc.type="triangle";motorOsc.frequency.value=78;
+    var mFilt=audioCtx.createBiquadFilter();mFilt.type="lowpass";mFilt.frequency.value=260;
+    motorGain=audioCtx.createGain();motorGain.gain.value=0;
+    motorOsc.connect(mFilt);mFilt.connect(motorGain);motorGain.connect(masterGain);
+    motorOsc.start();
   }catch(e){}
 }
-function tone(freq,dur,delay,type,vol){
+function closeAudio(){
   if(!audioCtx)return;
+  try{if(motorOsc)motorOsc.stop()}catch(e){}
+  try{audioCtx.close()}catch(e){}
+  audioCtx=null;masterGain=null;windGain=null;motorGain=null;motorOsc=null;
+}
+function toggleMute(){
+  soundMuted=!soundMuted;
+  if(masterGain&&audioCtx)masterGain.gain.setTargetAtTime(soundMuted?0:1,audioCtx.currentTime,0.03);
+  var btn=$("muteBtn");
+  if(btn){
+    btn.textContent=soundMuted?"🔇":"🔊";
+    btn.setAttribute("aria-pressed",soundMuted?"true":"false");
+    btn.setAttribute("aria-label",soundMuted?"הפעלת שמע":"השתקת שמע");
+  }
+  toast(soundMuted?"🔇 השמע הושתק":"🔊 השמע הופעל","כפתור 🔊 או מקש N");
+}
+function tone(freq,dur,delay,type,vol){
+  if(!audioCtx||soundMuted)return;
   var t0=audioCtx.currentTime+(delay||0);
   var o=audioCtx.createOscillator(),g=audioCtx.createGain();
   o.type=type||"sine";o.frequency.value=freq;
   g.gain.setValueAtTime(vol||0.16,t0);
   g.gain.exponentialRampToValueAtTime(0.001,t0+dur);
-  o.connect(g);g.connect(audioCtx.destination);
+  o.connect(g);g.connect(masterGain||audioCtx.destination);
   o.start(t0);o.stop(t0+dur+0.05);
 }
 function playBell(){initAudio();tone(1568,0.7,0,"sine",0.2);tone(2093,0.55,0.02,"sine",0.1);tone(1568,0.7,0.22,"sine",0.16)}
 function playSuccess(){[523,659,784,1047].forEach(function(f,i){tone(f,0.5,i*0.13,"triangle",0.18)})}
+function playDiscovery(){tone(659,0.22,0,"triangle",0.11);tone(988,0.34,0.09,"triangle",0.12)}
+function playJumpSound(){
+  if(!audioCtx||soundMuted)return;
+  var t0=audioCtx.currentTime,o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.type="triangle";o.frequency.setValueAtTime(220,t0);
+  o.frequency.exponentialRampToValueAtTime(420,t0+0.15);
+  g.gain.setValueAtTime(0.08,t0);g.gain.exponentialRampToValueAtTime(0.001,t0+0.18);
+  o.connect(g);g.connect(masterGain||audioCtx.destination);
+  o.start(t0);o.stop(t0+0.2);
+}
+function playBrakeSound(){
+  var now=performance.now();
+  if(!audioCtx||soundMuted||now-lastBrakeSound<900)return;
+  lastBrakeSound=now;
+  tone(920,0.09,0,"sawtooth",0.022);
+}
 function playThud(){tone(72,0.22,0,"sine",0.3)}
 
 /* ================= input ================= */
+function clearInputs(){
+  keys={};
+  touch.pedal=false;touch.brake=false;touch.left=false;touch.right=false;
+  ["tPedal","tBrake","tLeft","tRight"].forEach(function(id){
+    var el=$(id);if(el)el.classList.remove("on");
+  });
+}
+function openHelpDialog(){
+  var dlg=$("helpDialog");
+  if(!dlg)return;
+  clearInputs();
+  if(typeof dlg.showModal==="function"){if(!dlg.open)dlg.showModal()}
+  else dlg.setAttribute("open","");
+}
+on(window,"blur",clearInputs);
 on(window,"keydown",function(e){
   if(e.target&&(e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA"))return;
+  var helpDlg=$("helpDialog");
+  if(helpDlg&&helpDlg.open){
+    if(e.code==="KeyH"){e.preventDefault();helpDlg.close()}
+    return;
+  }
   keys[e.code]=true;initAudio();
   if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].indexOf(e.code)>=0)e.preventDefault();
-  if(e.code==="Space"&&mode!=="menu")jump();
+  if(mapOpen){
+    if(e.code==="Escape"||e.code==="KeyM"){e.preventDefault();hideBigMap();return}
+    if(e.code==="Equal"||e.code==="NumpadAdd"){e.preventDefault();zoomMapAt(1.35);return}
+    if(e.code==="Minus"||e.code==="NumpadSubtract"){e.preventDefault();zoomMapAt(1/1.35);return}
+    if(e.code==="Digit0"||e.code==="Numpad0"){e.preventDefault();resetMapView();return}
+    return;
+  }
+  if(e.code==="Space"&&mode!=="menu"&&mode!=="select")jump();
   if(e.code==="KeyC"||e.code==="KeyV")cycleCam();
   if(e.code==="KeyB")playBell();
   if(e.code==="KeyM")toggleBigMap();
+  if(e.code==="KeyN")toggleMute();
+  if(e.code==="KeyH"||e.key==="?"){e.preventDefault();openHelpDialog();return}
   if(e.code==="KeyR")flip180();
   if(mode==="select"){
     if(e.code==="ArrowLeft"){e.preventDefault();stepSelect(-1)}
@@ -11883,7 +12011,7 @@ on(window,"keydown",function(e){
     if(e.code==="Escape")backSelect();
     return;
   }
-  if(e.code==="Escape"){hideBigMap();if(mode!=="menu")showMenu()}
+  if(e.code==="Escape"){if(mode!=="menu")showMenu()}
 });
 on(window,"keyup",function(e){keys[e.code]=false});
 function bindTouch(id,prop,action){
@@ -11901,7 +12029,7 @@ bindTouch("tLeft","left");bindTouch("tRight","right");
 bindTouch("tJump",null,function(){jump()});
 function jump(){
   if(!player.air&&mode!=="menu"&&mode!=="done"&&mode!=="select"){
-    player.vy=6.3;player.air=true;tone(300,0.18,0,"triangle",0.07);
+    player.vy=6.3;player.air=true;playJumpSound();
   }
 }
 function cycleCam(){
@@ -11997,6 +12125,7 @@ function stepPlayer(dt){
     player.speed+=V.accel*accelFactor*dt*(1-Math.max(0,player.speed)/(maxSpeed*1.25));
   }
   if(brake){
+    if(player.speed>7.5)playBrakeSound();
     if(player.speed>0.4)player.speed-=11*dt;
     else player.speed=Math.max(-3.2,player.speed-3.5*dt);
   }
@@ -12058,7 +12187,7 @@ function stepPlayer(dt){
       if(discovered[i])continue;
       if(dist2(player.x,player.z,p[2],p[3])<55*55){
         discovered[i]=true;discoverCount++;
-        score+=25;updateScore();queueDiscovery(25);
+        score+=25;updateScore();updateDiscoverHud();queueDiscovery(25);
         toast("📍 "+p[0],p[1]==="איצטדיון"
           ?"המגרש שקוע 3 מטרים מתחת לרחוב — רדו במדרגות ובעטו לשער! · +25"
           :p[1]==="תחנה מרכזית"
@@ -12080,7 +12209,7 @@ function stepPlayer(dt){
           :p[0]==="בית הלחם"
           ?"כיכר ירושלים עם פסלי היעלים הזהובים, ומדרחוב אבישור ליד · +25"
           :p[1]+" · גיליתם "+discoverCount+" מקומות · +25");
-        tone(880,0.35,0,"triangle",0.12);
+        playDiscovery();
         break;
       }
     }
@@ -12251,6 +12380,10 @@ function drawMinimap(){
     var tx=(mission.to.x-(player.x-view/2))/view*cv.width;
     var tz=(mission.to.z-(player.z-view/2))/view*cv.height;
     tx=clamp(tx,14*ms,cv.width-14*ms);tz=clamp(tz,14*ms,cv.height-14*ms);
+    ctx.save();
+    ctx.strokeStyle="rgba(53,208,127,0.72)";ctx.lineWidth=3*ms;ctx.setLineDash([7*ms,6*ms]);
+    ctx.beginPath();ctx.moveTo(cv.width/2,cv.height/2);ctx.lineTo(tx,tz);ctx.stroke();
+    ctx.restore();
     ctx.fillStyle="#35d07f";ctx.strokeStyle="#fff";ctx.lineWidth=3*ms;
     ctx.beginPath();ctx.arc(tx,tz,(10+Math.sin(performance.now()*0.008)*2.5)*ms,0,7);ctx.fill();ctx.stroke();
   }
@@ -12282,7 +12415,8 @@ function clampMapPan(){
 }
 function drawBigMap(){
   var cv=$("bigmap");
-  cv.height=Math.round(cv.width*MAP_H/MAP_W);
+  var targetH=Math.round(cv.width*MAP_H/MAP_W);
+  if(cv.height!==targetH)cv.height=targetH;
   if(bigBase.width!==cv.width||bigBase.height!==cv.height){
     bigBase.width=cv.width;bigBase.height=cv.height;
     drawMapBase(bigBase.getContext("2d"),bigBase.width,bigBase.height,true);
@@ -12295,6 +12429,14 @@ function drawBigMap(){
   ctx.drawImage(bigBase,0,0);
   var bs=cv.width/1200; /* marker scale vs the original canvas */
   var m=mapXY(player.x,player.z,cv.width,cv.height);
+  if(mode==="mission"&&mission){
+    var tLine=mapXY(mission.to.x,mission.to.z,cv.width,cv.height);
+    ctx.save();
+    ctx.strokeStyle="rgba(34,176,104,0.85)";ctx.lineWidth=5*bs/mapZoom;
+    ctx.setLineDash([12*bs/mapZoom,8*bs/mapZoom]);
+    ctx.beginPath();ctx.moveTo(m[0],m[1]);ctx.lineTo(tLine[0],tLine[1]);ctx.stroke();
+    ctx.restore();
+  }
   ctx.fillStyle="#e8762c";ctx.strokeStyle="#fff";ctx.lineWidth=4*bs/mapZoom;
   ctx.beginPath();ctx.arc(m[0],m[1],13*bs/mapZoom,0,7);ctx.fill();ctx.stroke();
   /* heading tick */
@@ -12330,7 +12472,8 @@ function zoomMapAt(factor,cx,cy){
 }
 function centerMapOnPlayer(){
   var cv=$("bigmap");
-  cv.height=Math.round(cv.width*MAP_H/MAP_W);
+  var targetH=Math.round(cv.width*MAP_H/MAP_W);
+  if(cv.height!==targetH)cv.height=targetH;
   mapZoom=Math.max(mapZoom,2.4);
   var m=mapXY(player.x,player.z,cv.width,cv.height);
   mapPanX=cv.width/2-m[0]*mapZoom;
@@ -12341,9 +12484,11 @@ function resetMapView(){mapZoom=1;mapPanX=0;mapPanY=0;drawBigMap()}
 function toggleBigMap(){
   var o=$("mapOverlay");
   if(o.classList.contains("hidden")){
+    clearInputs();
     o.classList.remove("hidden");mapOpen=true;
     if(mode==="free"||mode==="mission")centerMapOnPlayer();
     else resetMapView();
+    $("mapClose").focus();
   }else hideBigMap();
 }
 function hideBigMap(){$("mapOverlay").classList.add("hidden");mapOpen=false}
@@ -12393,9 +12538,10 @@ function initMapControls(){
 
 /* ================= UI wiring ================= */
 function renderMissionList(){
-  var list=$("missionList");list.innerHTML="";
+  var list=$("missionList");list.replaceChildren();
   missions.forEach(function(m,i){
     var btn=document.createElement("button");
+    btn.type="button";
     btn.className="mission";
     var stars=m.bestStars?("★★★".slice(0,m.bestStars)+"☆☆☆".slice(0,3-m.bestStars)):"☆☆☆";
     btn.innerHTML="<div class='route'>"+m.fromName+" <span class='arr'>←</span> "+m.toName+"</div>"+
@@ -12413,11 +12559,25 @@ function renderMissionList(){
   on($("camBtn"),"click",cycleCam);
   on($("bellBtn"),"click",playBell);
   on($("mapBtn"),"click",toggleBigMap);
+  on($("muteBtn"),"click",toggleMute);
+  on($("helpBtn"),"click",openHelpDialog);
   on($("startMapBtn"),"click",toggleBigMap);
   on($("minimap"),"click",toggleBigMap);
   on($("mapZoomBtn"),"click",toggleBigMap);
   initMapControls();
   on($("mapClose"),"click",hideBigMap);
+  on($("mapOverlay"),"click",function(e){if(e.target===$("mapOverlay"))hideBigMap()});
+  /* light-dismiss fallback for <dialog closedby="any"> on browsers without closedBy */
+  var helpDlg=$("helpDialog");
+  if(helpDlg&&!("closedBy" in HTMLDialogElement.prototype)){
+    var pressedOut=false;
+    var isOutside=function(ev){
+      var r=helpDlg.getBoundingClientRect();
+      return ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom;
+    };
+    on(helpDlg,"pointerdown",function(ev){pressedOut=isOutside(ev)});
+    on(helpDlg,"pointerup",function(ev){if(pressedOut&&isOutside(ev))helpDlg.close()});
+  }
   on($("againBtn"),"click",function(){if(mission)chooseGame({type:"mission",idx:mission.idx})});
   on($("finishFreeBtn"),"click",function(){chooseGame({type:"free"})});
   on($("finishMenuBtn"),"click",showMenu);
@@ -12428,7 +12588,9 @@ function renderMissionList(){
 function applyQuality(q){
   quality=q;
   root.querySelectorAll("#qualityRow .qbtn").forEach(function(b){
-    b.classList.toggle("on",b.getAttribute("data-q")===q);
+    var active=b.getAttribute("data-q")===q;
+    b.classList.toggle("on",active);
+    b.setAttribute("aria-pressed",active?"true":"false");
   });
   /* a manual quality change starts again from full sharpness for
      that tier; the dynamic guard re-engages only on frame drops */
@@ -12471,7 +12633,8 @@ function applyQuality(q){
   onResize();
 }
 function onResize(){
-  var w=root.clientWidth||window.innerWidth,h=root.clientHeight||window.innerHeight;
+  var w=Math.max(1,root.clientWidth||window.innerWidth);
+  var h=Math.max(1,root.clientHeight||window.innerHeight);
   var pr=basePixelRatio()*renderScale;
   if(Math.abs(renderer.getPixelRatio()-pr)>0.001)renderer.setPixelRatio(pr);
   renderer.setSize(w,h);
@@ -12593,9 +12756,10 @@ function openSelect(kind){
   track.scrollLeft=selectIndex()*SEL_CARD_STEP;
 }
 function renderSelectTrack(){
-  var track=$("selectTrack");track.innerHTML="";
+  var track=$("selectTrack");track.replaceChildren();
   selectItems().forEach(function(item,i){
     var b=document.createElement("button");
+    b.type="button";
     b.className="selCard";b.setAttribute("role","option");
     b.setAttribute("aria-label",(selectKind==="character"?"דמות: ":"כלי רכיבה: ")+item.name);
     b.innerHTML="<span class='dot' style='background:"+item.dot+"'></span>"+
@@ -12603,7 +12767,7 @@ function renderSelectTrack(){
     on(b,"click",function(){setSelectIndex(i,true)});
     track.appendChild(b);
   });
-  var dots=$("selectDots");dots.innerHTML="";
+  var dots=$("selectDots");dots.replaceChildren();
   selectItems().forEach(function(){dots.appendChild(document.createElement("span"))});
 }
 function updateSelectUI(announce){
@@ -12661,11 +12825,10 @@ function initSelectControls(){
   on($("selectPrev"),"click",function(){initAudio();stepSelect(-1)});
   on($("selectNext"),"click",function(){initAudio();stepSelect(1)});
   /* scrolling the card strip selects the centered card (debounced) */
-  var scrollTimer=null;
   on($("selectTrack"),"scroll",function(){
     if(mode!=="select"||Date.now()<selectScrollGuardUntil)return;
-    clearTimeout(scrollTimer);
-    scrollTimer=setTimeout(function(){
+    clearTimeout(selectScrollTimer);
+    selectScrollTimer=setTimeout(function(){
       var idx=Math.round($("selectTrack").scrollLeft/SEL_CARD_STEP);
       if(idx!==selectIndex())setSelectIndex(idx,false);
     },110);
@@ -12699,7 +12862,7 @@ function boardTableHtml(data,highlight){
       "<td>"+e.missions+" שליחויות</td>"+
       "<td class='pts'>"+e.points.toLocaleString("he-IL")+"</td></tr>";
   }).join("");
-  return "<table class='board'><tr><th></th><th>שחקן</th><th></th><th style='text-align:left'>נקודות</th></tr>"+rows+"</table>";
+  return "<table class='board'><thead><tr><th scope='col'>דירוג</th><th scope='col'>שחקן</th><th scope='col'>שליחויות</th><th scope='col' style='text-align:left'>נקודות</th></tr></thead><tbody>"+rows+"</tbody></table>";
 }
 function renderBoard(highlight){
   var nick=highlight||getNickname();
@@ -12733,19 +12896,28 @@ function submitPoints(points,kind,missionId){
   });
 }
 /* discovery points are batched and sent a few seconds after earning */
-var pendingDiscovery=0,discoveryTimer=null;
+var pendingDiscovery=0,discoveryTimer=null,discoveryRetries=0;
 function queueDiscovery(pts){
   if(!getNickname())return;
   pendingDiscovery+=pts;
+  discoveryRetries=0;
   clearTimeout(discoveryTimer);
   discoveryTimer=setTimeout(flushDiscovery,2500);
 }
 function flushDiscovery(){
-  if(pendingDiscovery<=0)return;
+  if(pendingDiscovery<=0||destroyed)return;
   var pts=Math.min(pendingDiscovery,250);
   pendingDiscovery-=pts;
-  submitPoints(pts,"discovery").catch(function(){});
-  if(pendingDiscovery>0)discoveryTimer=setTimeout(flushDiscovery,800);
+  submitPoints(pts,"discovery").then(function(){
+    discoveryRetries=0;
+    if(pendingDiscovery>0)discoveryTimer=setTimeout(flushDiscovery,800);
+  }).catch(function(){
+    pendingDiscovery+=pts;
+    if(discoveryRetries<3){
+      discoveryRetries++;
+      discoveryTimer=setTimeout(flushDiscovery,3000*discoveryRetries);
+    }
+  });
 }
 var pendingMission=null;
 function onMissionFinished(pts,m){
@@ -12796,7 +12968,7 @@ function initSelectionAndBoard(){
   var nick=$("nickInput");
   /* The nickname is typed each visit; once typed, that nickname's saved
      character/vehicle choice is loaded. */
-  var prefsTimer=null,prefsLoadedFor="";
+  var prefsLoadedFor="";
   on(nick,"input",function(){
     clearTimeout(prefsTimer);
     prefsTimer=setTimeout(function(){
@@ -12816,6 +12988,9 @@ function initSelectionAndBoard(){
         if(changed)buildPlayer();
       }).catch(function(){});
     },600);
+  });
+  on($("finishNick"),"keydown",function(e){
+    if(e.key==="Enter"){e.preventDefault();$("finishSaveBtn").click()}
   });
   initSelectControls();
   on($("boardRefresh"),"click",function(){loadBoardUI()});
@@ -12850,7 +13025,8 @@ initSelectionAndBoard();
 startPresence();
 
 /* ================= main loop ================= */
-var camPos=new THREE.Vector3(-900,340,900),camTarget=new THREE.Vector3();
+var camPos=new THREE.Vector3(-900,340,900),camTarget=new THREE.Vector3(),_camDesired=new THREE.Vector3();
+var SURFACE_LABELS={road:"כביש",sidewalk:"מדרכה",path:"שביל",grass:"דשא",dirt:"שטח"};
 var lastT=performance.now(),hudTimer=0,shadowTick=0;
 renderer.shadowMap.autoUpdate=false;
 (function initSpawn(){
@@ -12862,11 +13038,13 @@ renderer.shadowMap.autoUpdate=false;
 applyQuality(quality);
 function frame(now){
   if(destroyed)return;
-  rafId=rafId=requestAnimationFrame(frame);
+  rafId=requestAnimationFrame(frame);
   try{
     var rawDt=(now-lastT)/1000;
     var dt=Math.min(0.05,rawDt);lastT=now;
     adaptRenderScale(rawDt,now);
+    var helpDlg=$("helpDialog");
+    var paused=mapOpen||Boolean(helpDlg&&helpDlg.open);
     if(mode==="menu"||mode==="select"){
       if(camera.fov!==58){camera.fov=58;camera.updateProjectionMatrix()}
       menuPedal+=dt*2.4;
@@ -12889,10 +13067,12 @@ function frame(now){
         bike.rotation.y=-player.heading;
       }
       animateRider(menuPedal,3.2,Math.sin(now*0.0012)*0.07,dt);
+      if(windGain)windGain.gain.value=0;
+      if(motorGain)motorGain.gain.value=0;
       visTimer-=dt;
       if(visTimer<=0){visTimer=0.6;updateVisibility(player.x,player.z)}
     }else{
-      if(mode!=="done"&&!mapOpen){
+      if(mode!=="done"&&!paused){
         var steps=Math.max(1,Math.round(dt/0.0167));
         for(var s=0;s<steps;s++)stepPlayer(dt/steps);
       }
@@ -12911,12 +13091,12 @@ function frame(now){
         camera.fov=camCur.fov;camera.updateProjectionMatrix();
       }
       var viewAng=player.heading+camYawOff;
-      var desired=new THREE.Vector3(
+      _camDesired.set(
         player.x-Math.cos(viewAng)*camCur.dist,
         /* descend into the stadium bowl, but stay above the terraces */
         camCur.h+Math.max(player.y,-1.4),
         player.z-Math.sin(viewAng)*camCur.dist);
-      camPos.lerp(desired,1-Math.exp(-dt*4.2));
+      camPos.lerp(_camDesired,1-Math.exp(-dt*4.2));
       camera.position.copy(camPos);
       camTarget.set(player.x+Math.cos(player.heading)*camCur.ahead,
         camCur.lookH+player.y,
@@ -12933,20 +13113,42 @@ function frame(now){
       hudTimer-=dt;
       if(hudTimer<=0){
         hudTimer=0.12;
-        $("speed").textContent=Math.round(Math.abs(player.speed)*3.6);
+        var kmh=Math.round(Math.abs(player.speed)*3.6);
+        $("speed").textContent=kmh;
+        var vMax=Math.max(10,Math.round(VEHICLES[selVehicle].boost*3.6));
+        var boostOn=(keys.ShiftLeft||keys.ShiftRight)&&(surface==="road"||surface==="sidewalk")&&kmh>6;
+        var fill=$("speedBarFill");
+        if(fill){
+          fill.style.width=Math.min(100,Math.round((kmh/vMax)*100))+"%";
+          fill.classList.toggle("boost",boostOn);
+        }
+        var stag=$("surfaceTag");
+        if(stag){
+          stag.textContent=boostOn?"⚡ בוסט":(SURFACE_LABELS[surface]||"שטח");
+          stag.classList.toggle("boost",boostOn);
+        }
         drawMinimap();
         if(mode==="mission"&&mission){
           var d=Math.hypot(mission.to.x-player.x,mission.to.z-player.z);
           $("missionMeta").textContent="⏱ "+fmtTime(missionTime)+" / יעד "+fmtTime(mission.par)+" · נשארו "+Math.round(d)+" מ׳";
+          var prog=clamp(1-d/Math.max(1,mission.dist),0,1);
+          $("missionProgFill").style.width=Math.round(prog*100)+"%";
           var toAng=Math.atan2(mission.to.z-player.z,mission.to.x-player.x);
           var rel=toAng-player.heading;
           root.querySelector("#navArrow svg").style.transform="rotate("+(rel*180/Math.PI)+"deg)";
         }
       }
-      if(windGain)windGain.gain.value=clamp(Math.abs(player.speed)/16,0,1)*0.05;
+      var absSpeed=Math.abs(player.speed);
+      if(windGain)windGain.gain.value=paused?0:clamp(absSpeed/16,0,1)*0.05;
+      if(motorGain&&motorOsc){
+        var isElec=selVehicle==="ebike"||selVehicle==="escooter";
+        var motorTarget=(!paused&&isElec&&absSpeed>0.5)?clamp(absSpeed/20,0,1)*0.028:0;
+        motorGain.gain.value=lerp(motorGain.gain.value,motorTarget,0.18);
+        motorOsc.frequency.value=76+absSpeed*7.5;
+      }
     }
     /* pedestrians & traffic live in every mode (menu backdrop too) */
-    if(!mapOpen)updateAgents(dt,now);
+    if(!paused)updateAgents(dt,now);
     updateRemotePlayers(dt,now);
     /* sky clouds + foliage wind clock */
     skyUniforms.uTime.value=now*0.001;
@@ -12966,18 +13168,35 @@ function frame(now){
     throw err;
   }
 }
-requestAnimationFrame(frame);
+rafId=requestAnimationFrame(frame);
 
 return function destroy(){
   destroyed=true;
   if(presenceTimer)clearInterval(presenceTimer);
   clearTimeout(toastTimer);
   clearTimeout(discoveryTimer);
+  clearTimeout(prefsTimer);
+  clearTimeout(selectScrollTimer);
+  closeAudio();
   try{syncPresenceNow("leave")}catch(e){}
   Object.keys(remotePlayers).forEach(removeRemotePlayer);
   cancelAnimationFrame(rafId);
   listeners.forEach(function(l){l[0].removeEventListener(l[1],l[2],l[3])});
-  try{if(composer)composer.dispose();renderer.dispose();renderer.forceContextLoss()}catch(e){}
-  root.innerHTML="";
+  try{
+    scene.traverse(function(o){
+      if(o.geometry)o.geometry.dispose();
+      var mats=Array.isArray(o.material)?o.material:(o.material?[o.material]:[]);
+      mats.forEach(function(m){if(m&&m.dispose)m.dispose()});
+    });
+    qualityTextures.forEach(function(t){if(t&&t.dispose)t.dispose()});
+    qualityTextures.length=0;
+    if(envTex)envTex.dispose();
+    if(sun.shadow.map)sun.shadow.map.dispose();
+    if(msaaRt)msaaRt.dispose();
+    if(composer)composer.dispose();
+    renderer.dispose();
+    renderer.forceContextLoss();
+  }catch(e){}
+  root.replaceChildren();
 };
 }
