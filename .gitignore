@@ -1,0 +1,24 @@
+# תלויות ותוצרי בנייה
+node_modules/
+dist/
+client/dist/
+server/dist/
+.bun-cache/
+*.tsbuildinfo
+
+# סביבה וסודות
+.env
+.env.*
+!.env.example
+
+# מסד נתונים מקומי (נתוני שחקנים לא נכנסים ל-Git)
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# מערכת הפעלה ועורכים
+.DS_Store
+.idea/
+.vscode/

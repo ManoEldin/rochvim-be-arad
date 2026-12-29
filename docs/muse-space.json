@@ -1,0 +1,8 @@
+{
+  "description": "A detailed playable 3D riding game of Arad, Israel from real OpenStreetMap data, with character and vehicle selection, delivery missions, and a shared daily leaderboard.",
+  "entry": "client/dist/index.html",
+  "name": "רוכבים בערד",
+  "platformVersion": 33,
+  "runtime": "typescript",
+  "slug": "rvkbym-b-rd-m-tblt-nyqvd"
+}
