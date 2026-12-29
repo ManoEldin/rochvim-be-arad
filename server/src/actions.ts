@@ -172,17 +172,31 @@ export const Actions = {
           })
           .where(eq(schema.dailyScores.id, row.id));
       } else {
-        await db.insert(schema.dailyScores).values({
-          day,
-          nickname,
-          nicknameKey: key,
-          points: added,
-          missions: args.kind === "mission" ? 1 : 0,
-          character: args.character,
-          vehicle: args.vehicle,
-          createdAt: now,
-          updatedAt: now,
-        });
+        const incMissions = args.kind === "mission" ? 1 : 0;
+        await db
+          .insert(schema.dailyScores)
+          .values({
+            day,
+            nickname,
+            nicknameKey: key,
+            points: added,
+            missions: incMissions,
+            character: args.character,
+            vehicle: args.vehicle,
+            createdAt: now,
+            updatedAt: now,
+          })
+          .onConflictDoUpdate({
+            target: [schema.dailyScores.day, schema.dailyScores.nicknameKey],
+            set: {
+              nickname,
+              points: sql`min(${MAX_DAILY_POINTS}, ${schema.dailyScores.points} + ${added})`,
+              missions: sql`${schema.dailyScores.missions} + ${incMissions}`,
+              character: args.character,
+              vehicle: args.vehicle,
+              updatedAt: now,
+            },
+          });
       }
 
       const total = currentTotal + added;
