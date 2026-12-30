@@ -141,7 +141,7 @@ export const Actions = {
       const key = nickname.toLowerCase();
       const db = ctx.db<typeof schema>();
       const existing = await db
-        .select()
+        .select({ points: schema.dailyScores.points })
         .from(schema.dailyScores)
         .where(
           and(
@@ -150,42 +150,40 @@ export const Actions = {
           ),
         )
         .limit(1);
-      const row = existing[0];
-      const currentTotal = row?.points ?? 0;
-      const added = Math.max(
-        0,
-        Math.min(args.points, MAX_DAILY_POINTS - currentTotal),
-      );
-      const capped = added < args.points;
+      const prevTotal = existing[0]?.points ?? 0;
       const now = new Date();
+      const incMissions = args.kind === "mission" ? 1 : 0;
+      const initialPoints = Math.min(args.points, MAX_DAILY_POINTS);
 
-      if (row) {
-        await db
-          .update(schema.dailyScores)
-          .set({
-            nickname,
-            points: currentTotal + added,
-            missions: row.missions + (args.kind === "mission" ? 1 : 0),
-            character: args.character,
-            vehicle: args.vehicle,
-            updatedAt: now,
-          })
-          .where(eq(schema.dailyScores.id, row.id));
-      } else {
-        await db.insert(schema.dailyScores).values({
+      const upserted = await db
+        .insert(schema.dailyScores)
+        .values({
           day,
           nickname,
           nicknameKey: key,
-          points: added,
-          missions: args.kind === "mission" ? 1 : 0,
+          points: initialPoints,
+          missions: incMissions,
           character: args.character,
           vehicle: args.vehicle,
           createdAt: now,
           updatedAt: now,
-        });
-      }
+        })
+        .onConflictDoUpdate({
+          target: [schema.dailyScores.day, schema.dailyScores.nicknameKey],
+          set: {
+            nickname,
+            points: sql`min(${MAX_DAILY_POINTS}, ${schema.dailyScores.points} + ${args.points})`,
+            missions: sql`${schema.dailyScores.missions} + ${incMissions}`,
+            character: args.character,
+            vehicle: args.vehicle,
+            updatedAt: now,
+          },
+        })
+        .returning({ points: schema.dailyScores.points });
 
-      const total = currentTotal + added;
+      const total = upserted[0]?.points ?? Math.min(MAX_DAILY_POINTS, prevTotal + args.points);
+      const added = Math.max(0, Math.min(args.points, total - prevTotal));
+      const capped = added < args.points;
       const ahead = await db
         .select({ n: sql<number>`count(*)` })
         .from(schema.dailyScores)

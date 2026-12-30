@@ -1,4 +1,20 @@
 {
+  "name": "rochvim-be-arad",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "רוכבים בערד — משחק רכיבה תלת־ממדי בעיר ערד מנתוני OpenStreetMap, עם טבלת מובילים יומית ונוכחות חיה. כולל שרת עצמאי מובנה ב-Node 22+ ו-Vite.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "start": "node server/index.mjs",
+    "typecheck": "tsc --noEmit -p client/tsconfig.json && node --check server/index.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check": "npm run typecheck && npm test && npm run build"
+  },
   "dependencies": {
     "@tanstack/react-query": "5.100.10",
     "drizzle-orm": "0.45.2",
@@ -7,7 +23,6 @@
     "three": "0.161.0",
     "zod": "4.4.3"
   },
-  "description": "רוכבים בערד — משחק רכיבה תלת־ממדי בעיר ערד מנתוני OpenStreetMap, עם טבלת מובילים יומית ונוכחות חיה. נבנה במקור בתוך Muse; ראו README להרצה מחוץ ל-Muse (חבילת @hatch/space-sdk אינה ציבורית ולכן אינה מופיעה כאן).",
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
     "@types/react": "19.2.14",
@@ -17,18 +32,5 @@
     "tailwindcss": "4.1.13",
     "typescript": "5.6.3",
     "vite": "^8.4.6"
-  },
-  "name": "rochvim-be-arad",
-  "private": true,
-  "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "start": "node server/index.mjs",
-    "typecheck": "tsc --noEmit -p client/tsconfig.json && tsc --noEmit -p server/tsconfig.json"
-  },
-  "type": "module",
-  "version": "1.0.0",
-  "engines": {
-    "node": ">=22"
   }
 }
