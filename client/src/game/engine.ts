@@ -11,6 +11,9 @@ import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPa
 import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { ARAD } from "./arad-data";
+import { icon, vehicleMark } from "./controls";
+import { desertHorizon } from "./desert";
+import { createShowroom } from "./showroom";
 import aradHeroUrl from "../assets/arad-hero.jpg";
 import {
   ENHANCED_SKY_FRAG,
@@ -113,16 +116,16 @@ root.innerHTML = `<div id="scene"></div>
       <div id="onlineHud" aria-label="שחקנים מחוברים עכשיו">👥 …</div>
     </div>
   </div>
-  <div id="minimapWrap" class="plate"><canvas id="minimap" width="528" height="528"></canvas><button type="button" id="mapZoomBtn" aria-label="הגדלת המפה">⛶</button></div>
+  <div id="minimapWrap" class="plate"><canvas id="minimap" width="528" height="528"></canvas><button type="button" id="mapZoomBtn" aria-label="הגדלת המפה">${icon("expand")}</button></div>
   <div id="navArrow" class="plate hidden" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2 L19 20 L12 15.5 L5 20 Z" fill="#ff9a3d"/></svg></div>
   <div id="sideBtns">
-    <button type="button" class="iconBtn" id="menuBtn" aria-label="תפריט">☰</button>
-    <button type="button" class="iconBtn" id="camBtn" aria-label="מרחק מצלמה — רדיפה, מבט רחב, רחוקה, מלמעלה">🎥</button>
-    <button type="button" class="iconBtn" id="moodBtn" aria-label="שעת היום — בוקר, אחה״צ, שקיעה, לילה">🌤</button>
-    <button type="button" class="iconBtn" id="bellBtn" aria-label="פעמון">🔔</button>
-    <button type="button" class="iconBtn" id="mapBtn" aria-label="מפה">🗺</button>
-    <button type="button" class="iconBtn" id="muteBtn" aria-label="השתקת שמע" aria-pressed="false">🔊</button>
-    <button type="button" class="iconBtn" id="helpBtn" aria-label="מקשים ועזרה">?</button>
+    <button type="button" class="iconBtn" id="menuBtn" aria-label="תפריט">${icon("menu")}</button>
+    <button type="button" class="iconBtn" id="camBtn" aria-label="מרחק מצלמה — רדיפה, מבט רחב, רחוקה, מלמעלה">${icon("camera")}</button>
+    <button type="button" class="iconBtn" id="moodBtn" aria-label="שעת היום — בוקר, אחה״צ, שקיעה, לילה">${icon("golden")}</button>
+    <button type="button" class="iconBtn" id="bellBtn" aria-label="פעמון">${icon("bell")}</button>
+    <button type="button" class="iconBtn" id="mapBtn" aria-label="מפה">${icon("map")}</button>
+    <button type="button" class="iconBtn" id="muteBtn" aria-label="השתקת שמע" aria-pressed="false">${icon("sound")}</button>
+    <button type="button" class="iconBtn" id="helpBtn" aria-label="מקשים ועזרה">${icon("help")}</button>
   </div>
   <div id="streetNow" class="plate hidden"></div>
   <div id="toast" class="plate" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -166,7 +169,7 @@ root.innerHTML = `<div id="scene"></div>
     <p class="onlineLine" id="onlineLine" aria-label="שחקנים מחוברים עכשיו">👥 בודק מי רוכב עכשיו בערד…</p>
 
     <h2 class="sec">רכיבה חופשית</h2>
-    <button type="button" id="freeBtn">🚲 &nbsp;לצאת לרכוב בערד</button>
+    <button type="button" id="freeBtn">${icon("bike")} רכיבה חופשית בערד</button>
 
     <h2 class="sec">משימות שליחות</h2>
     <div class="missions" id="missionList"></div>
@@ -504,6 +507,8 @@ var skyUniforms={
   uSunGlow:{value:GOLDEN_SKY.sunGlow},
   uStarVis:{value:GOLDEN_SKY.starVis}
 };
+var skyDome,horizon=desertHorizon();
+scene.add(horizon.mesh);
 var windUniforms={uWindTime:{value:0}};
 function bakeSkyEnvironment(moodId){
   try{
@@ -572,7 +577,7 @@ function bakeSkyEnvironment(moodId){
     uniforms:skyUniforms,
     vertexShader:"varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
     fragmentShader:ENHANCED_SKY_FRAG});
-  scene.add(new THREE.Mesh(geo,mat));
+  skyDome=new THREE.Mesh(geo,mat);scene.add(skyDome);
   /* keep the global rnd() stream identical to before for world determinism */
   for(var rkeep=0;rkeep<228;rkeep++)rnd();
   if(quality!=="low")bakeSkyEnvironment("golden");
@@ -2045,8 +2050,8 @@ function facadePBR(){
       grad.addColorStop(0,"#ece3ce");grad.addColorStop(1,"#c8b99c");
       gr.fillStyle="rgb(205,205,205)";gr.fillRect(wx,wy,ww,wh);
     }else if(roll<0.44){ /* deep dark modern interior */
-      grad.addColorStop(0,"#2a3a4a");grad.addColorStop(0.55,"#1a2632");
-      grad.addColorStop(1,"#101820");
+      grad.addColorStop(0,"#648198");grad.addColorStop(0.55,"#385163");
+      grad.addColorStop(1,"#213447");
       gr.fillStyle="rgb(16,16,16)";gr.fillRect(wx,wy,ww,wh); /* mirror glass! */
     }else if(roll<0.58){ /* warm sunlit interior curtain behind glass */
       grad.addColorStop(0,"#8d8678");grad.addColorStop(0.5,"#58544c");
@@ -2353,7 +2358,7 @@ function facadePBR(){
   var nightWinTex=createNightWindowTexture(quality==="low",registerQualityTexture);
   wallMaterial=new THREE.MeshStandardMaterial({
     vertexColors:true,map:fp.map,normalMap:fp.normalMap,
-    normalScale:new THREE.Vector2(1.15,1.15),
+    normalScale:new THREE.Vector2(.42,.42),
     roughnessMap:fp.roughnessMap,roughness:1.0,metalness:0.14,
     emissive:new THREE.Color(0xffe0a3),emissiveMap:nightWinTex,emissiveIntensity:0,
     envMapIntensity:1.35});
@@ -3469,7 +3474,7 @@ function addLabel(text,x,z,y,scale,bg,fg,range){
   spr.position.set(x,y,z);
   spr.scale.set(scale*tt.aspect,scale,1);
   spr.visible=false;
-  spr.userData={x:x,z:z,range:range||650};
+  spr.userData={x:x,z:z,range:range||650,width:spr.scale.x,height:scale};
   scene.add(spr);labelSprites.push(spr);
   return spr;
 }
@@ -7839,6 +7844,11 @@ function updateVisibility(px,pz){
   for(var j=0;j<labelSprites.length;j++){
     var s=labelSprites[j],r=s.userData.range;
     var dd=dist2(px,pz,s.userData.x,s.userData.z);s.visible=dd<r*r&&dd>45*45;
+    if(!s.visible)continue;
+    var d=Math.sqrt(dd);
+    var limit=Math.min(1,d*.19/s.userData.width,d*.043/s.userData.height);
+    s.scale.set(s.userData.width*limit,s.userData.height*limit,1);
+    s.material.opacity=.94*clamp((r-d)/(r*.32),0,1);
   }
 }
 
@@ -8658,14 +8668,26 @@ function buildRiderInto(charId,vehId,updateHud){
     var caseLidMat=new THREE.MeshPhysicalMaterial({color:0x1f7a8c,
       roughness:0.34,clearcoat:0.65,clearcoatRoughness:0.25,
       envMapIntensity:0.65});
-    bikeBody.add(roundedBox(0.38,0.28,0.36,0.065,caseMat,-0.82,0.87,0));
-    bikeBody.add(roundedBox(0.41,0.09,0.39,0.04,caseLidMat,-0.82,1.035,0));
-    bikeBody.add(roundedBox(0.392,0.065,0.372,0.026,whiteMat,-0.82,0.775,0));
-    bikeBody.add(roundedBox(0.05,0.10,0.15,0.02,chromeMat,-1.015,0.97,0));
-    var caseBadge=new THREE.Mesh(new THREE.CylinderGeometry(0.075,0.075,0.018,20),
-      accentMat);
-    caseBadge.rotation.z=Math.PI/2;caseBadge.position.set(-1.02,0.89,0);
-    bikeBody.add(caseBadge);
+    bikeBody.add(roundedBox(.345,.242,.37,.028,caseMat,-.82,.87,0));
+    bikeBody.add(roundedBox(.38,.056,.396,.018,caseLidMat,-.82,1.035,0));
+    bikeBody.add(roundedBox(.38,.03,.39,.008,darkMat,-.82,.99,0));
+    var reflectMat=new THREE.MeshStandardMaterial({color:0xff493a,emissive:0xff2410,emissiveIntensity:.72});
+    [-1,1].forEach(function(sd){
+      bikeBody.add(roundedBox(.374,.266,.024,.008,darkMat,-.82,.876,sd*.128));
+      bikeBody.add(roundedBox(.012,.036,.061,.004,reflectMat,-1.021,.798,sd*.111));
+      bikeBody.add(roundedBox(.013,.042,.034,.004,steelMat,-1.019,.97,sd*.128));
+      bikeBody.add(roundedBox(.31,.023,.01,.004,whiteMat,-.82,.812,sd*.187));
+    });
+    var badgeTex=kitTexture(function(g){
+      g.fillStyle="#102439";g.fillRect(0,0,256,160);
+      g.fillStyle="#ffba51";g.beginPath();g.arc(159,60,36,0,Math.PI*2);g.fill();
+      g.fillStyle="#e5fffa";g.beginPath();g.moveTo(12,118);g.lineTo(98,32);
+      g.lineTo(151,90);g.lineTo(174,70);g.lineTo(244,118);g.fill();
+      g.fillStyle="#44bfb8";g.fillRect(24,126,208,10);
+    },256,160);
+    var patch=new THREE.Mesh(new THREE.PlaneGeometry(.184,.115),
+      new THREE.MeshBasicMaterial({map:badgeTex,toneMapped:false}));
+    patch.position.set(-1.022,.88,0);patch.rotation.y=-Math.PI/2;bikeBody.add(patch);
     /* mudguards as flattened arcs with thin stays */
     [0.64,-0.60].forEach(function(wx,i){
       var fender=new THREE.Mesh(
@@ -8707,13 +8729,13 @@ function buildRiderInto(charId,vehId,updateHud){
       new THREE.TorusGeometry(0.16,0.018,8,24,Math.PI*0.9),accentMat);
     guard.position.set(bb[0],bb[1],0.085);guard.rotation.z=0.25;
     guard.scale.set(1,1,0.55);bikeBody.add(guard);
-    bikeBody.add(roundedBox(0.035,0.09,0.15,0.014,
+    bikeBody.add(roundedBox(0.016,0.024,0.14,0.006,
       new THREE.MeshStandardMaterial({color:0xd93a2e,emissive:0x8a1408,
-        emissiveIntensity:0.7,roughness:0.4}),-1.03,0.89,0));
-    var chev=new THREE.Mesh(new THREE.PlaneGeometry(0.34,0.17),
+        emissiveIntensity:0.7,roughness:0.4}),-1.031,1.036,0));
+    var chev=new THREE.Mesh(new THREE.PlaneGeometry(0.30,0.026),
       new THREE.MeshStandardMaterial({map:chevronTexture(),roughness:0.45,
         emissive:0x552211,emissiveIntensity:0.35}));
-    chev.position.set(-1.018,0.80,0);chev.rotation.y=-Math.PI/2;
+    chev.position.set(-1.018,0.754,0);chev.rotation.y=-Math.PI/2;
     bikeBody.add(chev);
     bikeBody.add(curveTube([
       [-0.92,1.08,0],[-0.82,1.15,0],[-0.72,1.08,0]
@@ -9191,21 +9213,18 @@ function buildRiderInto(charId,vehId,updateHud){
     var ear=ball(headR*0.24,skinMat,-headR*0.04,-headR*0.04,sd*headR*0.84,0.48,0.86,0.34);
     ear.rotation.z=-0.16;headGroup.add(ear);
     headGroup.add(ball(headR*0.13,lidSkin,-headR*0.03,-headR*0.04,sd*headR*0.88,0.36,0.62,0.22));
-    /* subtle recessed eye socket + natural proportional almond eye */
-    headGroup.add(ball(0.020*hs,lidSkin,headR*0.82,0.012*hs,sd*0.036*hs,0.45,0.78,1.05));
-    headGroup.add(ball(0.0145*hs,scleraMat,headR*0.885,0.010*hs,sd*0.036*hs,0.52,0.76,1.05));
-    headGroup.add(ball(0.0088*hs,irisMat,headR*0.935,0.010*hs,sd*0.036*hs,0.48,0.92,0.96));
-    headGroup.add(ball(0.0044*hs,pupilMat,headR*0.955,0.010*hs,sd*0.036*hs,0.50,0.92,0.95));
-    headGroup.add(ball(0.0024*hs,whiteMat,headR*0.965,0.015*hs,sd*0.033*hs)); /* crisp catchlight */
-    /* natural upper eyelid & fine curved eyebrow */
-    headGroup.add(curveTube([
-      [headR*0.88,0.018*hs,sd*0.021*hs],[headR*0.925,0.024*hs,sd*0.036*hs],
-      [headR*0.86,0.017*hs,sd*0.052*hs]
-    ],0.0038*hs,lidSkin,8));
-    headGroup.add(curveTube([
-      [headR*0.895,0.040*hs,sd*0.018*hs],[headR*0.915,0.046*hs,sd*0.037*hs],
-      [headR*0.84,0.039*hs,sd*0.057*hs]
-    ],0.0048*hs,hairMat,8));
+    var eye=new THREE.Group();
+    eye.position.set(headR*.936,.009*hs,sd*.038*hs);
+    eye.rotation.y=-sd*.42;
+    eye.add(ball(.018*hs,scleraMat,0,0,0,.51,.73,1.08));
+    eye.add(ball(.011*hs,irisMat,.008*hs,0,-sd*.002*hs,.45,1,1));
+    eye.add(ball(.0075*hs,pupilMat,.012*hs,0,-sd*.002*hs,.44,1,1));
+    eye.add(ball(.0032*hs,whiteMat,.015*hs,.004*hs,-.003*hs));
+    eye.add(curveTube([[0,.002*hs,-.018*hs],[.006*hs,.012*hs,0],
+      [0,.002*hs,.018*hs]],.0024*hs,hairMat,8));
+    eye.add(curveTube([[-.002*hs,.022*hs,-sd*.020*hs],[.001*hs,.028*hs,0],
+      [-.006*hs,.023*hs,sd*.022*hs]],.004*hs,hairMat,8));
+    headGroup.add(eye);
   });
   /* sculpted nasal bridge, tip & subtle alar wings */
   headGroup.add(tube([headR*0.91,0.025*hs,0],[headR*1.03,-0.024*hs,0],0.011*hs,skinMat));
@@ -9215,13 +9234,13 @@ function buildRiderInto(charId,vehId,updateHud){
   });
   /* natural sculpted lips (warm muted tone, gentle relaxed smile) */
   headGroup.add(curveTube([
-    [headR*0.83,-0.058*hs,-0.026*hs],[headR*0.92,-0.054*hs,-0.008*hs],
+    [headR*0.865,-0.049*hs,-0.026*hs],[headR*0.92,-0.054*hs,-0.008*hs],
     [headR*0.925,-0.056*hs,0],[headR*0.92,-0.054*hs,0.008*hs],
-    [headR*0.83,-0.058*hs,0.026*hs]
+    [headR*0.865,-0.049*hs,0.026*hs]
   ],0.0045*hs,lipMat,10));
   headGroup.add(curveTube([
-    [headR*0.835,-0.062*hs,-0.024*hs],[headR*0.915,-0.068*hs,0],
-    [headR*0.835,-0.062*hs,0.024*hs]
+    [headR*0.855,-0.054*hs,-0.024*hs],[headR*0.915,-0.068*hs,0],
+    [headR*0.855,-0.054*hs,0.024*hs]
   ],0.0052*hs,lipMat,10));
   /* natural hair base & sculpted nape/sideburns (clear forehead so eyes/brows shine!) */
   if(cfg.style!=="toddler"){
@@ -9338,19 +9357,20 @@ function buildRiderInto(charId,vehId,updateHud){
     helmet.position.set(-headR*0.06,headR*0.24,0);helmet.rotation.z=-0.08;
     helmet.scale.set(1.22,0.92,0.95);helmet.castShadow=true;
     headGroup.add(helmet);
-    /* subtle flush aerodynamic side accents + slim recessed vents */
+    /* Follow the curved shell so the vents stay above the surface. */
     var ventParts=[];
-    [-0.48,0,0.48].forEach(function(zf){
-      [-0.45,0.20].forEach(function(xf){
-        ventParts.push({
-          geo:new THREE.BoxGeometry(0.055*hs,0.010*hs,0.020*hs),
-          m:partMatrix(xf*headR-headR*0.06,
-            headR*(1.14-Math.abs(zf)*0.22-Math.abs(xf)*0.18),
-            zf*headR*0.92,0,0,-0.08-xf*0.35,1,1,1),
-          color:0x161a1f});
+    [-.73,-.38,0,.38,.73].forEach(function(z){
+      [-1,1].forEach(function(side){
+        var pts=[];
+        for(var k=0;k<=9;k++){
+          var a=side*(.22+k*.104),r=Math.sqrt(1-z*z);
+          pts.push(new THREE.Vector3(r*Math.sin(a),r*Math.cos(a),z).multiplyScalar(headR*1.16));
+        }
+        ventParts.push({geo:new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),
+          12,.009*hs,8,false),m:new THREE.Matrix4(),color:0x172132});
       });
     });
-    headGroup.add(new THREE.Mesh(mergeParts(ventParts),epsMat));
+    helmet.add(new THREE.Mesh(mergeParts(ventParts),epsMat));
     /* compact rear retention cradle & dial */
     headGroup.add(curveTube([
       [-headR*0.82,headR*0.20,-headR*0.66],[-headR*1.18,headR*0.06,0],
@@ -9585,8 +9605,7 @@ function buildRiderInto(charId,vehId,updateHud){
   if(updateHud){
   var pedalBtn=$("tPedal");
   if(pedalBtn)pedalBtn.innerHTML="<span class='ic'>"+veh.emoji+"</span>"+veh.pedalLabel;
-  var freeBtn=$("freeBtn");
-  if(freeBtn)freeBtn.innerHTML="🚲 &nbsp;רכיבה חופשית בערד";
+
   }
   return {body:bikeBody,wheels:wheels,crank:crank,
     legL1:legL1,legL2:legL2,legR1:legR1,legR2:legR2,
@@ -9664,7 +9683,9 @@ headlightRig=createHeadlightRig();
 bike.add(headlightRig.group);
 scene.add(bike);
 selectStage=createSelectStage();
-scene.add(selectStage.group);
+var showroom=createShowroom(root.querySelector(".heroImg"));
+showroom.scene.add(selectStage.group);
+var reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
 particleFX=createParticleSystem();
 scene.add(particleFX.group);
 buildPlayer();
@@ -11484,12 +11505,13 @@ function animateCat(a,dt,now){
 function updateAgents(dt,now){
   /* soft shade thrown away from the sun, turning with the rider */
   var airH=Math.max(0,player.y-player.ground);
-  playerShade.position.set(player.x+0.30+airH*0.10,
-    player.ground+0.152,player.z-0.19-airH*0.06);
+  var reach=0.18+airH*.11;
+  playerShade.position.set(player.x-activeSunDir.x*reach,
+    player.ground+0.152,player.z-activeSunDir.z*reach);
   playerShade.rotation.y=-player.heading;
   var shadeScale=clamp(1.02+airH*0.10,1.02,1.45);
   playerShade.scale.set(shadeScale,1,shadeScale);
-  var baseShadeOp=quality==="low"?0.62:0.20;
+  var baseShadeOp=quality==="low"?0.41:0.20;
   playerShade.material.opacity=clamp(baseShadeOp-airH*0.04,0.08,baseShadeOp);
   agentCheckTimer-=dt;
   var doCheck=agentCheckTimer<=0;
@@ -12063,7 +12085,7 @@ function toggleMute(){
   if(masterGain&&audioCtx)masterGain.gain.setTargetAtTime(soundMuted?0:1,audioCtx.currentTime,0.03);
   var btn=$("muteBtn");
   if(btn){
-    btn.textContent=soundMuted?"🔇":"🔊";
+    btn.innerHTML=icon(soundMuted?"muted":"sound");
     btn.setAttribute("aria-pressed",soundMuted?"true":"false");
     btn.setAttribute("aria-label",soundMuted?"הפעלת שמע":"השתקת שמע");
   }
@@ -12559,9 +12581,10 @@ function drawMinimap(){
   ctx.fillStyle="#e6d5ac";ctx.fillRect(0,0,cv.width,cv.height);
   ctx.drawImage(miniBase,sx,sy,sw,sh,0,0,cv.width,cv.height);
   if(mode==="mission"&&mission){
-    var tx=(mission.to.x-(player.x-view/2))/view*cv.width;
-    var tz=(mission.to.z-(player.z-view/2))/view*cv.height;
-    tx=clamp(tx,14*ms,cv.width-14*ms);tz=clamp(tz,14*ms,cv.height-14*ms);
+    /* Clip along the bearing, keeping off-screen targets in the right direction. */
+    var dx=mission.to.x-player.x,dz=mission.to.z-player.z;
+    var k=Math.min(cv.width/view,(cv.width/2-17*ms)/Math.max(1,Math.abs(dx),Math.abs(dz)));
+    var tx=cv.width/2+dx*k,tz=cv.height/2+dz*k;
     ctx.save();
     ctx.strokeStyle="rgba(53,208,127,0.72)";ctx.lineWidth=3*ms;ctx.setLineDash([7*ms,6*ms]);
     ctx.beginPath();ctx.moveTo(cv.width/2,cv.height/2);ctx.lineTo(tx,tz);ctx.stroke();
@@ -12581,9 +12604,14 @@ function drawMinimap(){
   ctx.save();
   ctx.translate(cv.width/2,cv.height/2);
   ctx.rotate(player.heading+Math.PI/2);
-  ctx.fillStyle="#e8762c";ctx.strokeStyle="#fff";ctx.lineWidth=3*ms;
-  ctx.beginPath();ctx.moveTo(0,-15*ms);ctx.lineTo(10*ms,11*ms);ctx.lineTo(0,5*ms);ctx.lineTo(-10*ms,11*ms);ctx.closePath();
-  ctx.fill();ctx.stroke();
+  var cone=ctx.createLinearGradient(0,0,0,-94*ms);
+  cone.addColorStop(0,"rgba(6,65,104,.62)");cone.addColorStop(1,"rgba(6,65,104,0)");
+  ctx.fillStyle=cone;ctx.beginPath();ctx.moveTo(0,0);
+  ctx.arc(0,0,98*ms,-2.12,-1.02);ctx.fill();
+  ctx.fillStyle="#0b2b42";ctx.strokeStyle="#fff";ctx.lineWidth=3*ms;
+  ctx.beginPath();ctx.arc(0,0,22*ms,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.fillStyle="#ffb453";ctx.beginPath();ctx.moveTo(0,-16*ms);
+  ctx.lineTo(12*ms,12*ms);ctx.lineTo(0,6*ms);ctx.lineTo(-12*ms,12*ms);ctx.fill();
   ctx.restore();
 }
 /* enlarged map: fullscreen overlay with pan + pinch/button/wheel zoom */
@@ -12782,6 +12810,12 @@ function renderMissionList(){
     on(b,"click",function(){applyTimeMood(b.getAttribute("data-m"),false)});
   });
 })();
+function applyAtmosphere(preset){
+  /* Compensate for the missing environment light in the lightweight tier. */
+  hemi.intensity=preset.hemiIntensity+(quality==="low" ? (preset.id==="night" ? .16 : .55) : 0);
+  scene.fog.near=24*preset.fogNearScale;
+  scene.fog.far=(quality==="low"?720:980)*preset.fogFarScale;
+}
 function applyTimeMood(moodId,announce){
   var preset=TIME_MOODS[moodId]||TIME_MOODS.golden;
   timeMood=preset.id;
@@ -12792,7 +12826,7 @@ function applyTimeMood(moodId,announce){
   });
   var mb=$("moodBtn");
   if(mb){
-    mb.textContent=preset.emoji;
+    mb.innerHTML=icon(preset.id);
     mb.setAttribute("aria-label","שעת היום: "+preset.label+" (לחצו להחלפה)");
   }
   activeSunDir.set(preset.sunDir[0],preset.sunDir[1],preset.sunDir[2]).normalize();
@@ -12800,12 +12834,11 @@ function applyTimeMood(moodId,announce){
   sun.intensity=preset.sunIntensity;
   hemi.color.setHex(preset.hemiSky);
   hemi.groundColor.setHex(preset.hemiGround);
-  hemi.intensity=preset.hemiIntensity;
+  applyAtmosphere(preset);
   rim.color.setHex(preset.rimColor);
   rim.intensity=preset.rimIntensity;
   scene.fog.color.setHex(preset.fogColor);
-  scene.fog.near=(quality==="low"?420:720)*preset.fogNearScale;
-  scene.fog.far=(quality==="low"?1900:quality==="med"?3400:3900)*preset.fogFarScale;
+  horizon.mood(timeMood,scene.fog.color);
   renderer.toneMappingExposure=preset.exposure;
   var sk=preset.sky;
   skyUniforms.sunDir.value.copy(activeSunDir);
@@ -12872,14 +12905,13 @@ function applyQuality(q){
   if(q!=="low"&&(envBakedMood!==timeMood||!envRt))bakeSkyEnvironment(timeMood);
   scene.environment=q==="low"?null:envTex;
   var moodPreset=TIME_MOODS[timeMood]||TIME_MOODS.golden;
+  applyAtmosphere(moodPreset);
   if("environmentIntensity" in scene)
     scene.environmentIntensity=q==="high"?moodPreset.envIntensityHigh:moodPreset.envIntensityMed;
   var aniso=q==="high"?maxAniso:q==="med"?Math.min(maxAniso,8):2;
   qualityTextures.forEach(function(t){
     if(t.anisotropy!==aniso){t.anisotropy=aniso;t.needsUpdate=true}
   });
-  scene.fog.near=(q==="low"?420:720)*moodPreset.fogNearScale;
-  scene.fog.far=(q==="low"?1900:q==="med"?3400:3900)*moodPreset.fogFarScale;
   if(bloomPass){
     bloomPass.strength=q==="high"?moodPreset.bloomHigh:moodPreset.bloomMed;
     bloomPass.threshold=moodPreset.bloomThreshold;
@@ -13030,7 +13062,7 @@ function renderSelectTrack(){
     b.className="selCard";b.setAttribute("role","option");
     b.setAttribute("aria-label",(selectKind==="character"?"דמות: ":"כלי רכיבה: ")+item.name);
     b.innerHTML="<span class='dot' style='background:"+item.dot+"'></span>"+
-      "<span class='pic'>"+item.emoji+"</span><div class='pname'>"+item.name+"</div>";
+      "<span class='pic'>"+(selectKind==="vehicle"?vehicleMark(item.id):item.emoji)+"</span><div class='pname'>"+item.name+"</div>";
     on(b,"click",function(){setSelectIndex(i,true)});
     track.appendChild(b);
   });
@@ -13039,7 +13071,7 @@ function renderSelectTrack(){
 }
 function updateSelectUI(announce){
   var items=selectItems(),idx=selectIndex(),item=items[idx];
-  $("selectName").textContent=item.emoji+" "+item.name;
+  $("selectName").textContent=item.name;
   $("selectSub").textContent=selectKind==="vehicle"
     ? CHARACTERS[selCharacter].name+" על "+item.name+" · "+item.sub.split(" · ")[1] : item.sub;
   $("selectConfirm").textContent=selectKind==="character"
@@ -13359,27 +13391,20 @@ function frame(now){
       speedFovSmooth=lerp(speedFovSmooth,0,1-Math.exp(-dt*6));
       if(gradePass)gradePass.uniforms.uSpeedFx.value=speedFxSmooth;
       var bVig0=$("boostVignette");if(bVig0)bVig0.classList.remove("on");
-      if(camera.fov!==58){camera.fov=58;camera.updateProjectionMatrix()}
-      menuPedal+=dt*2.4;
-      if(mode==="select"){
-        /* close front-side preview; rider & showcase ring framed cleanly above #selectBottom */
-        var fx=Math.cos(player.heading),fz=Math.sin(player.heading);
-        var sway=Math.sin(now*0.0009)*0.55+selectSpin;
-        var pf=0.62+0.45*CHARACTERS[selCharacter].scale;
-        camPos.set(player.x+(fx*4.05-fz*2.2)*pf,groundBaseY+2.15*pf+0.28,player.z+(fz*4.05+fx*2.2)*pf);
-        camera.position.copy(camPos);
-        camera.lookAt(player.x,groundBaseY+0.34*pf+0.12,player.z);
-        bike.position.set(player.x,groundBaseY+0.14,player.z);
-        bike.rotation.y=-player.heading+sway;
-      }else{
-        menuAngle+=dt*0.16;
-        camPos.set(player.x+Math.cos(menuAngle)*7.4,groundBaseY+2.9,player.z+Math.sin(menuAngle)*7.4);
-        camera.position.copy(camPos);
-        camera.lookAt(player.x,groundBaseY+1.15,player.z);
-        bike.position.set(player.x,groundBaseY,player.z);
-        bike.rotation.y=-player.heading;
-      }
-      animateRider(menuPedal,3.2,Math.sin(now*0.0012)*0.07,dt);
+      var choosing=mode==="select";
+      if(!reducedMotion.matches){menuPedal+=dt*2.4;menuAngle+=dt*0.52}
+      var swing=reducedMotion.matches?0:Math.sin(menuAngle)*0.32;
+      bike.position.set(player.x,groundBaseY+0.14,player.z);
+      bike.rotation.y=(choosing?(selectKind==="character"?-0.86:-0.42):-0.65)
+        +swing+(choosing?selectSpin:0);
+      if(bike.parent!==showroom.scene)showroom.scene.add(bike);
+      var previewScale=CHARACTERS[selCharacter].scale;
+      var sidebar=choosing?0:$("panel").offsetWidth;
+      if(sidebar<root.clientWidth && root.clientHeight>0)showroom.frame(root.clientWidth,root.clientHeight,sidebar,
+        choosing?$("selectTop").offsetHeight:0,choosing?$("selectBottom").offsetHeight:0,
+        bike,previewScale,bike.rotation.y);
+      selectStage.group.scale.set(previewScale*.79,1,previewScale*.79);
+      animateRider(menuPedal,reducedMotion.matches?0:3.2,reducedMotion.matches?0:Math.sin(now*0.0012)*0.07,dt);
       if(headlightRig){
         headlightRig.group.rotation.x=bikeBody.rotation.x;
         headlightRig.group.rotation.z=bikeBody.rotation.z;
@@ -13389,6 +13414,7 @@ function frame(now){
       visTimer-=dt;
       if(visTimer<=0){visTimer=0.6;updateVisibility(player.x,player.z)}
     }else{
+      if(bike.parent!==scene)scene.add(bike);
       var frozen=paused||mode==="done";
       if(!frozen){
         var steps=Math.max(1,Math.round(dt/0.0167));
@@ -13431,7 +13457,7 @@ function frame(now){
       camPos.lerp(_camDesired,1-Math.exp(-dt*4.2));
       camera.position.copy(camPos);
       camTarget.set(player.x+Math.cos(player.heading)*camCur.ahead,
-        camCur.lookH+player.y,
+        camCur.lookH+player.y-(camera.aspect<.85 && camMode===0 ? .77 : 0),
         player.z+Math.sin(player.heading)*camCur.ahead);
       camera.lookAt(camTarget);
       /* upgraded volumetric mission beacon pulse */
@@ -13478,12 +13504,18 @@ function frame(now){
         motorOsc.frequency.value=76+absSpeed*7.5;
       }
     }
-    /* pedestrians & traffic live in every mode (menu backdrop too) */
+    if(mode==="select"||mode==="menu"){
+      if(selectStage)selectStage.update(player.x,player.z,groundBaseY,now,mode==="select");
+      if(sidebar<root.clientWidth && root.clientHeight>0){
+        showroom.scene.environment=scene.environment;
+        renderer.render(showroom.scene,showroom.camera);
+      }
+      return;
+    }
     if(!paused)updateAgents(dt,now);
     updateRemotePlayers(dt,now);
     /* showcase stage, street lamp halos & real-time particle VFX */
     var moodNow=TIME_MOODS[timeMood]||TIME_MOODS.golden;
-    if(selectStage)selectStage.update(player.x,player.z,groundBaseY,now,mode==="select");
     if(lampHaloPool)lampHaloPool.update(player.x,player.z,moodNow.lampHaloOpacity,quality,dt);
     if(particleFX&&!paused){
       particleFX.update(dt,{
@@ -13499,6 +13531,8 @@ function frame(now){
         moteColor:moodNow.ambientMoteColor
       });
     }
+    skyDome.position.copy(camera.position);
+    horizon.mesh.position.set(camera.position.x,0,camera.position.z);
     /* sky clouds + foliage wind clock */
     skyUniforms.uTime.value=now*0.001;
     windUniforms.uWindTime.value=now*0.001;
@@ -13508,7 +13542,7 @@ function frame(now){
     sun.position.set(sx+activeSunDir.x*980,Math.max(140,activeSunDir.y*980),sz+activeSunDir.z*980);
     sun.target.position.set(sx,0,sz);
     shadowTick++;
-    renderer.shadowMap.needsUpdate=quality!=="low"&&(shadowTick%2===0);
+    renderer.shadowMap.needsUpdate=quality!=="low"&&(shadowTick%2===1);
     if(composer&&quality!=="low")composer.render();
     else renderer.render(scene,camera);
   }catch(err){
@@ -13533,6 +13567,8 @@ return function destroy(){
   listeners.forEach(function(l){l[0].removeEventListener(l[1],l[2],l[3])});
   try{
     if(upgradedBeacon)upgradedBeacon.dispose();
+    if(bike.parent!==scene)scene.add(bike);
+    showroom.dispose();
     if(selectStage)selectStage.dispose();
     if(headlightRig)headlightRig.dispose();
     if(lampHaloPool)lampHaloPool.dispose();
