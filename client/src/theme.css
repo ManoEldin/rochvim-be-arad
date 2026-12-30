@@ -1155,3 +1155,79 @@ table.board tr.me td:last-child { border-radius: 8px 0 0 8px; }
   }
   .helpDialog, .helpDialog::backdrop { transition-duration: 100ms; }
 }
+
+/* Rider showroom */
+@media (min-width: 801px) {
+  #panel {width:clamp(400px,42%,540px);background:linear-gradient(155deg,#152c40,#0b1926 76%);}
+  .heroCard {min-height:142px;border:none;box-shadow:none;padding:4px 0 16px;border-radius:0;border-bottom:1px solid #ffffff25;}
+  .heroCard .heroImg,.heroCard .heroScrim {display:none;}
+  .heroCard h1 {font-size:clamp(44px,5vw,65px);}
+  .heroBadges span {font-size:12px;}
+}
+@media(max-width:800px){#panel{width:100%;background:#102435}}
+#selectScreen {background:linear-gradient(#081826ba,transparent 25%,transparent 48%,#071622e6 81%);}
+#selectBottom {background:linear-gradient(transparent,#0c1b29c9 21%,#091723);}
+#selectName {font-size:30px;}
+#selectTrack {padding-block:8px 5px;}
+.arad-game .selCard {padding:7px 3px;background:#192f42;border:1px solid #aac8df47;opacity:.88;border-radius:13px;}
+.arad-game .selCard.on {border-color:#ffc371;background:linear-gradient(160deg,#714831,#342f31);box-shadow:0 3px 14px #ff8d2736;}
+.selCard .pic {font-size:31px;}
+.selCard .pname {font-size:14px;}
+#selectConfirm {padding:10px;}
+#selectDots {margin:4px 0 8px;}
+@media(max-height:700px) {
+  #selectTop {padding-top:5px;}
+  #selectTitle {font-size:22px;}
+  #selectKicker,.selHint,#selectDots {display:none;}
+  #selectName {font-size:21px;}
+  #selectBottom {padding-bottom:max(5px,env(safe-area-inset-bottom));}
+  .selectStats {margin-top:4px;padding:5px 9px;row-gap:3px;}
+  .arad-game .selCard {padding:3px;}
+  .selCard .pic {font-size:24px;}
+}
+@media(max-height:500px) {
+  #selectGame,#selectSub,#selectName,.selCard .dot,.selCard.on::after {display:none;}
+  .arad-game .selCard {display:flex;align-items:center;justify-content:center;gap:5px;}
+  #selectTrack {padding-block:3px;}
+  #selectConfirm {font-size:16px;padding:5px;}
+  .selectStats {width:95%;grid-template-columns:repeat(4,1fr);}
+  .selArrow {top:28%;}
+}
+#freeBtn {display:flex;align-items:center;justify-content:center;gap:12px;}
+#freeBtn,#selectConfirm {color:#261c12;background:linear-gradient(#ffc567,#ff9439);text-shadow:none;}
+#freeBtn:hover,#selectConfirm:hover {background:#ffb454;}
+#sideBtns .iconBtn {background:#0d2338e8;border:1px solid #d3ecff44;color:#f1f8ff;}
+#sideBtns .iconBtn:hover,#sideBtns .iconBtn:active {background:#224967;color:#ffcb78;}
+#sideBtns #moodBtn {color:#ffca71;}
+#sideBtns #muteBtn[aria-pressed=true] {color:#ff986e;}
+#selectTrack .pic svg {margin:auto;color:#91e5dc;}
+#selectTrack .on .pic svg {color:#ffe1a9;}
+@media (hover:hover) and (pointer:fine) {
+  #streetNow {bottom:16px;}
+}
+@media (max-width:480px) {
+  .heroBadges {gap:4px;}
+  .heroBadges span {font-size:11px;padding:4px 6px;}
+  #toast {top:calc(122px + env(safe-area-inset-top,0px));right:9px;max-width:calc(100% - 144px);padding:8px 10px;font-size:15px;transform:translateY(-8px);}
+  #toast.show {transform:none;}
+  #toast small {font-size:12px;}
+  #navArrow {top:calc(218px + env(safe-area-inset-top,0px));}
+  .tgroup {gap:4px;}
+  .tbtn {width:clamp(44px,14vw,57px);height:clamp(44px,14vw,57px);font-size:12px;}
+  .tbtn.big {width:clamp(49px,16vw,72px);height:clamp(49px,16vw,72px);}
+  #touch {padding-inline:4px;}
+}
+@media (max-height:540px) and (orientation:landscape){
+  #sideBtns {top:8px;left:110px;grid-template-columns:repeat(2,44px);gap:3px;}
+  #sideBtns .iconBtn {width:44px;height:44px;}
+  #minimapWrap {top:122px;}
+  #minimap {width:82px;height:82px;}
+  #toast {font-size:14px;top:28%;max-width:40%;padding:6px 10px;}
+  #missionBox {max-width:34vw;margin-left:94px;}
+  #missionMeta {font-size:12px;}
+  .tbtn,.tbtn.big {width:52px;height:52px;font-size:12px;}
+  #streetNow {bottom:12px;}
+}
+/* Keep the heading arrow clear even on the 82px landscape map. */
+.arad-game #mapZoomBtn {width:28px;height:28px;min-height:28px;bottom:3px;inset-inline-end:3px;border-radius:8px;}
+#mapZoomBtn svg {width:18px;height:18px;}
